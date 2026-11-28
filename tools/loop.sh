@@ -23,8 +23,24 @@ CYCLE=0
 # config/account.json and logs the new account.
 sync_main() {
   [ "$DRY" = "1" ] && return 0
-  git pull -q --rebase --autostash origin "${GITHUB_REF_NAME:-main}" >/dev/null 2>&1 ||
-    echo "loop: could not refresh main, carrying on"
+  local ref="${GITHUB_REF_NAME:-main}" before after out
+  before=$(git rev-parse --short HEAD 2>/dev/null || echo unknown)
+  if ! out=$(git pull -q --rebase --autostash origin "$ref" 2>&1); then
+    echo "loop: pull failed: $(printf '%s' "$out" | tail -1)"
+    # A pull that cannot rebase used to leave the job running yesterday's code
+    # for hours without saying so, which is how a fix pushed to main never
+    # reached a running loop. Falling back to the fetched tip is enough here:
+    # only this loop's own commits could be lost, and those are its reports.
+    git rebase --abort >/dev/null 2>&1 || true
+    if git fetch -q origin "$ref" >/dev/null 2>&1; then
+      git reset -q --hard FETCH_HEAD >/dev/null 2>&1 || true
+    else
+      echo "loop: could not fetch ${ref}, carrying on with the old code"
+      return 0
+    fi
+  fi
+  after=$(git rev-parse --short HEAD 2>/dev/null || echo unknown)
+  [ "$before" = "$after" ] || echo "loop: code now at ${after}"
   return 0
 }
 
