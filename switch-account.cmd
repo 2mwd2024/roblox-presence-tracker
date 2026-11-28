@@ -5,8 +5,8 @@ REM
 REM  Drag and drop this file onto nothing, or run it from a terminal with a
 REM  user id or a profile link:
 REM
-REM      switch-account.cmd 10217466533
-REM      switch-account.cmd https://www.roblox.com/users/10217466533/profile
+REM      switch-account.cmd 4216754362
+REM      switch-account.cmd https://www.roblox.com/users/4216754362/profile
 REM
 REM  With GITHUB_TOKEN set the workflow is triggered right away, otherwise the
 REM  Actions page opens with the value to paste into the "account" field.
@@ -23,8 +23,8 @@ if errorlevel 1 (
 
 if "%~1"=="" (
   echo Usage:
-  echo    switch-account.cmd 10217466533
-  echo    switch-account.cmd https://www.roblox.com/users/10217466533/profile
+  echo    switch-account.cmd 4216754362
+  echo    switch-account.cmd https://www.roblox.com/users/4216754362/profile
   echo.
   set /p ACCOUNT=Roblox user id or profile link: 
 ) else (

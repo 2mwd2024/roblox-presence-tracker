@@ -48,12 +48,12 @@ PDF plus both CSVs are uploaded as one artifact named exactly like the PDF: `(@l
 One step, and both a bare user id and a profile link work:
 
 ```bash
-node src/index.js set-account 10217466533
-node src/index.js set-account https://www.roblox.com/users/10217466533/profile
+node src/index.js set-account 4216754362
+node src/index.js set-account https://www.roblox.com/users/4216754362/profile
 ```
 
 or double-click `switch-account.cmd` (it asks for the id or link), or use the Actions page:
-*Run workflow* → put `10217466533` or the profile URL in the **account** field → *Run workflow*.
+*Run workflow* → put `4216754362` or the profile URL in the **account** field → *Run workflow*.
 
 The choice is written to `config/account.json` and committed, so every later run keeps tracking it. Each account
 gets its own history file (`data/presence-<id>.jsonl` on the `data` branch), so switching back later still has
