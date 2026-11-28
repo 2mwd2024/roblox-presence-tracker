@@ -62,14 +62,14 @@ if (cmd === 'switch' && !account) {
   process.exit(1);
 }
 
-const mode = ['report24h', 'daily', 'sample'].includes(cmd) ? cmd : 'sample';
+const mode = ['report24h', 'daily', 'sample', 'switch'].includes(cmd) ? cmd : 'sample';
 const page = `https://github.com/${owner}/${repo}/actions/workflows/presence.yml`;
 const token = process.env.GITHUB_TOKEN || process.env.GH_TOKEN;
 
 if (!token) {
   console.log('No GITHUB_TOKEN set, opening the Actions page -> click "Run workflow".');
   if (account) {
-    console.log(`Pick mode "sample" and put this in the account field: ${account}`);
+    console.log(`Pick mode "switch" and put this in the account field: ${account}`);
   }
   console.log(page);
   openBrowser(page);
@@ -92,7 +92,7 @@ const res = await fetch(`https://api.github.com/repos/${owner}/${repo}/actions/w
 });
 
 if (res.status === 204) {
-  if (account) console.log(`Switching the tracker to account ${account}.`);
+  if (account) console.log(`Switching the tracker to account ${account} - it takes effect within one loop cycle.`);
   console.log(`Triggered "${mode}". The PDF appears in the repo and in the action artifacts within a minute.`);
   console.log(page);
 } else {

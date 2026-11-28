@@ -17,6 +17,17 @@ DRY="${LOOP_DRY:-0}"
 END=$(( $(date +%s) + SECONDS_TO_RUN ))
 CYCLE=0
 
+# Picks up anything committed to main while this loop runs - above all an
+# account switch made from the Actions page, which must not wait for the loop to
+# end. The next cycle starts a fresh node process, so it reads the new
+# config/account.json and logs the new account.
+sync_main() {
+  [ "$DRY" = "1" ] && return 0
+  git pull -q --rebase --autostash origin "${GITHUB_REF_NAME:-main}" >/dev/null 2>&1 ||
+    echo "loop: could not refresh main, carrying on"
+  return 0
+}
+
 commit_reports() {
   [ "$DRY" = "1" ] && return 0
   git add -A reports config 2>/dev/null || true
@@ -38,6 +49,8 @@ commit_reports() {
 while :; do
   CYCLE=$(( CYCLE + 1 ))
   echo "--- cycle ${CYCLE} $(date -u +%FT%TZ) ---"
+  sync_main
+  echo "loop: tracking $(grep -m1 'userId' config/account.json 2>/dev/null | grep -o '[0-9]\+' || echo unknown)"
   MODE=auto node src/index.js run || echo "loop: cycle failed, continuing"
   if [ "$DRY" = "1" ]; then
     echo "loop: dry run, skipping data push"

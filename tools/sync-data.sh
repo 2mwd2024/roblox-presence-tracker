@@ -47,6 +47,35 @@ pull_branch() {
   echo "data: pulled ${n} sample file(s)"
 }
 
+# Rebuilds the data branch files from its fetched tip plus our working copy,
+# merging line by line: the history is append-only JSONL, so the union keeps
+# every sample from both writers and readSamples() sorts by timestamp anyway.
+# Used only after a rejected push, i.e. when another run committed first.
+merge_work_into_branch() {
+  mkdir -p data
+  local f b
+  for f in ../data/*.jsonl ../data/*.json; do
+    [ -e "$f" ] || continue
+    b=$(basename "$f")
+    case "$b" in presence.jsonl) continue ;; esac
+    case "$b" in
+      *.jsonl)
+        if [ -f "data/$b" ]; then
+          cat "data/$b" "$f" | awk 'NF' | sort -u > "data/$b.merged"
+          mv -f "data/$b.merged" "data/$b"
+        else
+          cp -f "$f" "data/$b"
+        fi
+        ;;
+      *)
+        # latest-summary.json: the freshest report wins.
+        cp -f "$f" "data/$b"
+        ;;
+    esac
+  done
+  return 0
+}
+
 push_branch() {
   # Committing needs an identity; CI and fresh clones may not have one yet.
   if ! git config user.email >/dev/null 2>&1; then
@@ -73,9 +102,21 @@ push_branch() {
       echo "data: pushed"
       exit 0
     fi
-    git fetch --depth 1 origin "$BRANCH" >/dev/null 2>&1 || true
-    git rebase FETCH_HEAD >/dev/null 2>&1 || git rebase --abort >/dev/null 2>&1 || true
-    sleep 5
+    # Another run committed first. A rebase would conflict on the same file, so
+    # reset onto its tip and merge the samples instead of choosing a side.
+    if ! git fetch --depth 1 origin "$BRANCH" >/dev/null 2>&1; then
+      sleep 5
+      continue
+    fi
+    git reset -q --hard FETCH_HEAD
+    merge_work_into_branch
+    git add -A data
+    if git diff --cached --quiet; then
+      echo "data: nothing new to push"
+      exit 0
+    fi
+    git commit -q -m "samples: $(date -u +%Y-%m-%dT%H:%MZ) (merged)"
+    sleep 2
   done
   echo "data: push failed" >&2
   exit 1

@@ -21,19 +21,24 @@ All dates are written the Belgian way — **dd/mm/yyyy** with a **24 hour clock*
 
 `.github/workflows/presence.yml`
 
-- **Every 10 minutes** (`cron: '*/10 * * * *'`) it takes one presence sample and commits it to the **`data`**
-  branch, so `main` stays readable instead of collecting ~144 commits a day.
+- **One long job keeps the log going.** A loop job samples the account every ~10 minutes for 5h45m (inside
+  GitHub's 6 hour job limit), pushes the samples to the **`data`** branch so `main` stays readable, and then
+  dispatches the next job before it ends. The 6-hourly cron (`7 */6 * * *`) is only a watchdog for when that
+  chain has broken; nothing depends on a cron tick.
 - **Right after midnight, Roeselare time**, it captures the **bio, the friend list and what each friend is playing**
   once, then writes
-  `reports/(@lomgmama2010) 28-11-2026 report_s33n.pdf` for the day that just ended. That capture happens before
+  `reports/(@Imongmama2010) 28-11-2026 report_s33n.pdf` for the day that just ended. That capture happens before
   the export, so the day's PDF carries the profile as it stood at the day boundary. It only builds once per day
   (it checks for the file) and skips days with under 5% coverage, so a delayed or repeated run just fills the gap.
 - **The easy button** — double-click `report-24h.cmd`, or Actions → *Run workflow* (mode `report24h`) —
   freshens the bio and friend list on the spot and builds a rolling 24 hour report,
-  `reports/(@lomgmama2010) 28-11-2026 14-05 report_s33n.pdf`.
+  `reports/(@Imongmama2010) 28-11-2026 14-05 report_s33n.pdf`.
+- **A manual run never waits for the loop.** The loop and the single-shot modes run in two separate concurrency
+  lanes (`roblox-presence-loop` / `roblox-presence-manual`), so pressing *Run workflow* starts working at once,
+  even in the middle of a 5h45m loop. Only loops queue behind loops, and manual runs behind each other.
 
 Every PDF is committed to `reports/` on `main` (a direct, single-file download — no zip needed) and the same run's
-PDF plus both CSVs are uploaded as one artifact named exactly like the PDF: `(@lomgmama2010) 28-11-2026 report_s33n`.
+PDF plus both CSVs are uploaded as one artifact named exactly like the PDF: `(@Imongmama2010) 28-11-2026 report_s33n`.
 
 ## Report naming and ids
 
@@ -45,19 +50,25 @@ PDF plus both CSVs are uploaded as one artifact named exactly like the PDF: `(@l
 
 ## Switching accounts
 
-One step, and both a bare user id and a profile link work:
+`config/account.json` is the only place the answer lives, so any of these does the whole job — a bare user id and
+a profile link both work:
+
+- **From GitHub:** Actions → *Run workflow* → mode **`switch`** → put `4216754362` or
+  `https://www.roblox.com/users/4216754362/profile` in the **account** field. The same field works in every other
+  mode, so `report24h` plus an account both switches and exports in one press.
+- **From this computer:** double-click `switch-account.cmd` (it asks for the id or link).
+- **By hand:** change the number in `config/account.json` and commit it.
+
+The switch is committed straight away, and a loop that is already logging picks it up at the start of its next
+cycle (~10 minutes) instead of waiting for the job to end. Each account keeps its own history file
+(`data/presence-<id>.jsonl` on the `data` branch), so switching back later still has the old data.
+
+Command line equivalent:
 
 ```bash
 node src/index.js set-account 4216754362
 node src/index.js set-account https://www.roblox.com/users/4216754362/profile
 ```
-
-or double-click `switch-account.cmd` (it asks for the id or link), or use the Actions page:
-*Run workflow* → put `4216754362` or the profile URL in the **account** field → *Run workflow*.
-
-The choice is written to `config/account.json` and committed, so every later run keeps tracking it. Each account
-gets its own history file (`data/presence-<id>.jsonl` on the `data` branch), so switching back later still has
-the old data.
 
 ## One-time setup
 

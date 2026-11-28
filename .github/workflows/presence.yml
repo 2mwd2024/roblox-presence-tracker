@@ -14,12 +14,13 @@ on:
         default: 'report24h'
         type: choice
         options:
-          - report24h   # the easy button: PDF for the last 24 hours
+          - report24h   # export a PDF for the last 24 hours, right now
+          - switch      # change who is tracked (put the new id/link in "account")
           - sample      # take one presence sample only
           - daily       # rebuild the daily report
           - loop        # continuous tracking for ~6 hours, then hand off
       account:
-        description: 'Switch the tracked account: user id or profile link (leave empty to keep the current one)'
+        description: 'Who to track: Roblox user id or profile link (empty keeps the current account, works in every mode)'
         required: false
         default: ''
       day:
@@ -35,16 +36,20 @@ permissions:
   contents: write
   actions: write   # the loop dispatches its own successor
 
-concurrency:
-  group: roblox-presence
-  cancel-in-progress: false
-
 jobs:
   track:
     runs-on: ubuntu-latest
     # The loop runs for 5h45m of the 6 hour job limit; single-shot modes finish
     # in seconds and never come near it.
     timeout-minutes: 355
+
+    # Two lanes instead of one. The loop holds its lane for 5h45m, so a single
+    # shared group is what left a manual "report24h" stuck on "pending" until the
+    # loop ended. Manual runs now start straight away, even while the loop is
+    # logging. Loops still queue behind loops, and manual runs behind each other.
+    concurrency:
+      group: roblox-presence-${{ (github.event_name == 'schedule' || inputs.mode == 'loop') && 'loop' || 'manual' }}
+      cancel-in-progress: false
 
     steps:
       - name: Checkout
@@ -67,6 +72,45 @@ jobs:
         run: |
           if [ -f package-lock.json ]; then npm ci --omit=dev; else npm install --omit=dev --no-audit --no-fund; fi
 
+      - name: Switch the tracked account
+        # One field, every mode. The id goes into config/account.json, is
+        # committed, and a loop that is already running picks it up at the start
+        # of its next cycle (tools/loop.sh refreshes main each time), so the
+        # switch never waits for a job to finish.
+        if: github.event_name == 'workflow_dispatch' && inputs.account != ''
+        env:
+          ACCOUNT: ${{ inputs.account }}
+        run: |
+          set -euo pipefail
+          if [ -z "${ACCOUNT}" ]; then
+            echo "No account given, keeping the current one."
+            exit 0
+          fi
+          BEFORE=$(grep -m1 'userId' config/account.json | grep -o '[0-9]\+' || true)
+          node src/index.js set-account "${ACCOUNT}" >/dev/null
+          AFTER=$(grep -m1 'userId' config/account.json | grep -o '[0-9]\+' || true)
+          if [ -z "${AFTER}" ]; then
+            echo "Could not read a Roblox user id from \"${ACCOUNT}\"." >&2
+            exit 1
+          fi
+          if [ "${BEFORE}" = "${AFTER}" ]; then
+            git checkout -- config/account.json
+            echo "Already tracking ${AFTER}, nothing to change."
+            exit 0
+          fi
+          git add config/account.json
+          git commit -q -m "account: now tracking ${AFTER}"
+          for i in 1 2 3 4; do
+            if git pull -q --rebase --autostash origin "${GITHUB_REF_NAME}" && git push -q origin "HEAD:${GITHUB_REF_NAME}"; then
+              echo "Tracking ${AFTER} from now on -> https://www.roblox.com/users/${AFTER}/profile"
+              exit 0
+            fi
+            echo "push attempt ${i} failed, retrying"
+            sleep 5
+          done
+          echo "Could not push the account switch" >&2
+          exit 1
+
       - name: Load sample history (data branch)
         run: bash tools/sync-data.sh pull
 
@@ -75,7 +119,6 @@ jobs:
         env:
           ROBLOSECURITY_COOKIE: ${{ secrets.ROBLOSECURITY_COOKIE }}
           MODE: ${{ inputs.mode || 'auto' }}
-          ACCOUNT: ${{ inputs.account }}
           DAY: ${{ inputs.day }}
           TZ: Europe/Brussels
         run: node src/index.js run
@@ -92,7 +135,7 @@ jobs:
 
       - name: Upload report artifacts
         # One artifact per report, named exactly like the PDF inside it, e.g.
-        # "(@lomgmama2010) 29-11-2026 report_s33n". Only this run's files.
+        # "(@Imongmama2010) 29-11-2026 report_s33n". Only this run's files.
         if: github.event_name != 'schedule' && inputs.mode != 'loop'
         uses: actions/upload-artifact@v4
         with:

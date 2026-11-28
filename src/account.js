@@ -20,9 +20,12 @@ export function readAccount() {
     const raw = JSON.parse(fs.readFileSync(ACCOUNT_FILE, 'utf8'));
     const userId = Number(raw.userId);
     if (Number.isFinite(userId) && userId > 0) {
+      // Derived from the id on purpose: changing the number in
+      // config/account.json is then a complete switch, with no stale link left
+      // behind.
       return {
         userId,
-        profileUrl: raw.profileUrl || `https://www.roblox.com/users/${userId}/profile`,
+        profileUrl: `https://www.roblox.com/users/${userId}/profile`,
         setAt: raw.setAt || null,
       };
     }

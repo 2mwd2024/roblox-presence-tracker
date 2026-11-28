@@ -522,16 +522,27 @@ async function main() {
   const mode = process.env.MODE || 'auto';
   const accountInput = process.env.ACCOUNT || '';
 
+  // A switch applies here and now: the new account is written to
+  // config/account.json, sampled once, and then the requested mode carries on.
+  // So "switch + report24h" both changes the account and exports it in one run.
   if (accountInput) {
     switchAccount(accountInput);
     const record = await sampleOnce();
+    pruneSamples();
     writeStepSummary([
       `### Tracking switched to ${CONFIG.profileUrl}`,
       '',
       `- new samples go to \`${CONFIG.paths.samples}\``,
       `- first sample: **${record.state}**`,
       `- set at: ${formatLocal(Date.now())} (${CONFIG.timezone})`,
+      `- mode in this run: **${mode}**`,
     ]);
+    if (mode === 'switch' || mode === 'sample') return;
+  }
+
+  if (mode === 'switch') {
+    const current = readAccount();
+    log(`account: already tracking ${current.userId} -> ${current.profileUrl}`);
     return;
   }
 
@@ -546,8 +557,10 @@ async function main() {
     await sampleOnce();
     pruneSamples();
   } else {
-    await sampleOnce();
-    pruneSamples();
+    if (!accountInput) {
+      await sampleOnce();
+      pruneSamples();
+    }
     pruneSnapshots();
     await autoDaily();
     if (!hasRolling()) {
