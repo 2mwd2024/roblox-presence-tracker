@@ -128,7 +128,9 @@ jobs:
       - name: Hand off to the next run
         # Keeps the chain alive: each loop job starts the next one before it
         # ends, so tracking continues without any cron tick.
-        if: always() && (github.event_name == 'schedule' || inputs.mode == 'loop')
+        # Cancelling is how the chain is stopped, so a cancelled run must not
+        # start another one; a failed or timed out run should.
+        if: always() && !cancelled() && (github.event_name == 'schedule' || inputs.mode == 'loop')
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         # The successor always runs the full production length, so a short test
