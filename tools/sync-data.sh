@@ -8,6 +8,7 @@ set -euo pipefail
 
 DIR=".databranch"
 BRANCH="data"
+REMOTE_REF="refs/remotes/origin/${BRANCH}"
 
 copy_out() {
   mkdir -p data
@@ -34,8 +35,8 @@ pull_branch() {
   rm -rf "$DIR"
   git worktree prune --expire now >/dev/null 2>&1 || true
   if git ls-remote --exit-code --heads origin "$BRANCH" >/dev/null 2>&1; then
-    git fetch --depth 1 origin "$BRANCH" >/dev/null 2>&1
-    git worktree add --detach "$DIR" FETCH_HEAD >/dev/null 2>&1
+    git fetch -q origin "+refs/heads/${BRANCH}:${REMOTE_REF}"
+    git worktree add --detach "$DIR" "$REMOTE_REF" >/dev/null 2>&1
   else
     echo "data: branch does not exist yet, creating it on first push"
     git worktree add --detach "$DIR" HEAD >/dev/null 2>&1
@@ -50,7 +51,8 @@ pull_branch() {
 # Rebuilds the data branch files from its fetched tip plus our working copy,
 # merging line by line: the history is append-only JSONL, so the union keeps
 # every sample from both writers and readSamples() sorts by timestamp anyway.
-# Used only after a rejected push, i.e. when another run committed first.
+# Used whenever the branch moved under us, so two runs never overwrite each
+# other's samples.
 merge_work_into_branch() {
   mkdir -p data
   local f b
@@ -76,6 +78,18 @@ merge_work_into_branch() {
   return 0
 }
 
+# Builds one commit on top of whatever the data branch holds right now.
+commit_samples() {
+  git fetch -q origin "+refs/heads/${BRANCH}:${REMOTE_REF}" || return 1
+  git reset -q --hard "$REMOTE_REF"
+  merge_work_into_branch
+  git rm -rq --cached --ignore-unmatch . >/dev/null 2>&1 || true
+  git add -A data
+  git diff --cached --quiet && return 2
+  git commit -q -m "samples: $(date -u +%Y-%m-%dT%H:%MZ)"
+  return 0
+}
+
 push_branch() {
   # Committing needs an identity; CI and fresh clones may not have one yet.
   if ! git config user.email >/dev/null 2>&1; then
@@ -90,33 +104,32 @@ push_branch() {
   cd "$DIR"
   # The data branch holds nothing but the sample files, even when it was just
   # created from the main checkout.
-  git rm -rq --cached --ignore-unmatch . >/dev/null 2>&1 || true
-  git add -A data
-  if git diff --cached --quiet; then
+  local rc=0
+  commit_samples || rc=$?
+  if [ "$rc" = "2" ]; then
     echo "data: no changes"
     exit 0
   fi
-  git commit -q -m "samples: $(date -u +%Y-%m-%dT%H:%MZ)"
-  for _ in 1 2 3 4; do
-    if git push origin "HEAD:${BRANCH}" >/dev/null 2>&1; then
+  if [ "$rc" != "0" ]; then
+    echo "data: could not read the data branch" >&2
+    exit 1
+  fi
+
+  local attempt out
+  for attempt in 1 2 3 4; do
+    if out=$(git push origin "HEAD:${BRANCH}" 2>&1); then
       echo "data: pushed"
       exit 0
     fi
-    # Another run committed first. A rebase would conflict on the same file, so
-    # reset onto its tip and merge the samples instead of choosing a side.
-    if ! git fetch --depth 1 origin "$BRANCH" >/dev/null 2>&1; then
-      sleep 5
-      continue
-    fi
-    git reset -q --hard FETCH_HEAD
-    merge_work_into_branch
-    git add -A data
-    if git diff --cached --quiet; then
+    # Never hide why it failed: the previous version swallowed git's message and
+    # a broken push looked exactly like a rejected one for hours.
+    echo "data: push attempt ${attempt} failed: $(printf '%s' "$out" | tail -2 | tr '\n' ' ')"
+    sleep 3
+    commit_samples || rc=$?
+    if [ "$rc" = "2" ]; then
       echo "data: nothing new to push"
       exit 0
     fi
-    git commit -q -m "samples: $(date -u +%Y-%m-%dT%H:%MZ) (merged)"
-    sleep 2
   done
   echo "data: push failed" >&2
   exit 1
