@@ -1,0 +1,43 @@
+{
+  "reportId": "295359747930",
+  "generatedAt": "2026-11-28T20:59:22.329Z",
+  "kind": "rolling",
+  "label": "last 24 hours",
+  "userId": 4216754362,
+  "profileUrl": "https://www.roblox.com/users/4216754362/profile",
+  "timezone": "Europe/Brussels",
+  "from": "2026-11-27T20:59:20.527Z",
+  "to": "2026-11-28T20:59:20.527Z",
+  "fromLocal": "27/11/2026 21:59",
+  "toLocal": "28/11/2026 21:59",
+  "coverage": 3.4,
+  "trackedMinutes": 49,
+  "offlineMinutes": 49,
+  "onlineMinutes": 0,
+  "ingameMinutes": 0,
+  "sessions": 2,
+  "gameSessions": 0,
+  "studioMinutes": 0,
+  "games": [],
+  "friends": {
+    "asOf": "28/11/2026 21:59",
+    "comparedWith": null,
+    "count": 51,
+    "added": 0,
+    "removed": 0,
+    "hidden": false,
+    "inGame": 1,
+    "online": 0,
+    "games": [
+      {
+        "place": "[DRAGON 🐉] ARISE CROSSOVER",
+        "players": 1,
+        "placeId": 128336380114944
+      }
+    ]
+  },
+  "artifact": "(@Imongmama2010) 28-11-2026 21-59 report_s33n",
+  "pdf": "reports/(@Imongmama2010) 28-11-2026 21-59 report_s33n.pdf",
+  "csv": "reports/(@Imongmama2010) 28-11-2026 21-59 report_s33n.csv",
+  "friendsCsv": "reports/(@Imongmama2010) 28-11-2026 21-59 report_s33n friends.csv"
+}
