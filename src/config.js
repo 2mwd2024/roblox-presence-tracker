@@ -13,7 +13,8 @@ export const CONFIG = {
   profileUrl: account.profileUrl,
   accountSetAt: account.setAt,
 
-  // Reports and day boundaries are expressed in this timezone (Roeselare, Belgium).
+  // Reports and day boundaries are expressed in this timezone. The city is
+  // deliberately never named, so a shared report does not place anyone.
   timezone: 'Europe/Brussels',
 
   // Sampling interval of the scheduled workflow, in minutes.
@@ -48,16 +49,17 @@ export const CONFIG = {
 export const BRAND = {
   name: 's33n',
   tagline: 'presence intelligence',
-  accent: '#5B21B6',
-  accentSoft: '#EDE9FE',
+  // Bright red, the colour of the s33n wordmark.
+  accent: '#E01B24',
+  accentSoft: '#FDE8E8',
 };
 
 export const STATES = {
-  offline: { key: 'offline', label: 'Offline', color: '#9AA3AE' },
-  online: { key: 'online', label: 'Online (app / website)', color: '#2F80ED' },
-  ingame: { key: 'ingame', label: 'In a game', color: '#27AE60' },
-  studio: { key: 'studio', label: 'In Studio', color: '#E8710A' },
-  unknown: { key: 'unknown', label: 'No data', color: '#E8ECF1' },
+  offline: { key: 'offline', label: 'Offline', short: 'Offline', color: '#9AA3AE' },
+  online: { key: 'online', label: 'Online (app / website)', short: 'Online', color: '#2F80ED' },
+  ingame: { key: 'ingame', label: 'In a game', short: 'In game', color: '#27AE60' },
+  studio: { key: 'studio', label: 'In Studio', short: 'Studio', color: '#E8710A' },
+  unknown: { key: 'unknown', label: 'No data', short: 'No data', color: '#E8ECF1' },
 };
 
 export const STATE_ORDER = ['offline', 'online', 'ingame', 'studio'];

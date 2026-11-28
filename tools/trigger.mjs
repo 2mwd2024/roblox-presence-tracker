@@ -5,8 +5,8 @@
  *   node tools/trigger.mjs                                   -> 24h report
  *   node tools/trigger.mjs daily                             -> rebuild daily report
  *   node tools/trigger.mjs sample                            -> take one sample
- *   node tools/trigger.mjs switch 4216754362                -> track another account
- *   node tools/trigger.mjs switch https://www.roblox.com/users/4216754362/profile
+ *   node tools/trigger.mjs switch 10217466533                -> track another account
+ *   node tools/trigger.mjs switch https://www.roblox.com/users/10217466533/profile
  *
  * If a GitHub token is available (GITHUB_TOKEN / GH_TOKEN) it fires the
  * workflow directly through the API. Otherwise it just opens the Actions page
@@ -36,7 +36,7 @@ function openBrowser(url) {
   }
 }
 
-/** Accepts 4216754362 or any Roblox profile link. */
+/** Accepts 10217466533 or any Roblox profile link. */
 function accountId(input) {
   const s = String(input || '').trim();
   if (!s) return '';
@@ -57,8 +57,8 @@ const account = cmd === 'switch' ? accountId(process.argv[3]) : '';
 
 if (cmd === 'switch' && !account) {
   console.error('Give a Roblox user id or profile link, for example:');
-  console.error('  node tools/trigger.mjs switch 4216754362');
-  console.error('  node tools/trigger.mjs switch https://www.roblox.com/users/4216754362/profile');
+  console.error('  node tools/trigger.mjs switch 10217466533');
+  console.error('  node tools/trigger.mjs switch https://www.roblox.com/users/10217466533/profile');
   process.exit(1);
 }
 

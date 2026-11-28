@@ -175,6 +175,7 @@ async function buildReport({ from, to, kind, label, profile, friendInfo = null, 
     friends,
     reportId: id,
     kindLabel: kind,
+    documentName: target.name,
   });
 
   writeCsv(csvPath, analysis.intervals, { reportId: id, kind, label });
@@ -408,9 +409,11 @@ function demoFriends() {
     baselineLocal: formatLocal(Date.now() - 86400000),
     username: 'demo',
     displayName: 'Demo account',
-    bio: 'demo bio - this is what the tracked account writes on their profile, captured once a day.',
+    // Deliberately full of the symbols a Roblox bio tends to carry, so the
+    // demo exercises the font fallback.
+    bio: 'demo bio ♡ ୨୧ ꒰꒱ 𓆩𓆪 ✧ ★ — what the tracked account writes on their profile, captured once a day.',
     bioChanged: true,
-    previousBio: 'the older bio text, replaced during the day',
+    previousBio: 'the older bio ♡ text, replaced during the day',
     friendCount: friends.length,
     friends,
     others: [],

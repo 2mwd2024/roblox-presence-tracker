@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 
 export const ACCOUNT_FILE = 'config/account.json';
-export const DEFAULT_USER_ID = 4216754362;
+export const DEFAULT_USER_ID = 10217466533;
 
 /** Extracts the user id from "123456789" or any Roblox profile URL. */
 export function parseAccount(input) {

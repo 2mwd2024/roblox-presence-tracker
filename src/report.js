@@ -1,8 +1,11 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import crypto from 'node:crypto';
+import { fileURLToPath } from 'node:url';
 import PDFDocument from 'pdfkit';
+import * as fontkit from 'fontkit';
 import { CONFIG, BRAND, STATES, STATE_ORDER, stateTotal } from './config.js';
-import { newReportId } from './ids.js';
+import { newReportId, displayReportId } from './ids.js';
 import { fmtDuration, fmtHours, formatLocal, formatLocalTime, formatDayKey, WEEKDAYS, weekdayIndex, dayRange } from './time.js';
 import { ensureDir } from './store.js';
 
@@ -15,11 +18,202 @@ const C = {
   panelEdge: '#E2E8F0',
   accent: '#0F172A',
   brand: BRAND.accent,
+  brandSoft: BRAND.accentSoft,
   added: '#15803D',
   removed: '#B91C1C',
   grid: '#EDF1F6',
   white: '#FFFFFF',
 };
+
+// ---------------------------------------------------------------- assets ---
+
+const HERE = path.dirname(fileURLToPath(import.meta.url));
+const ASSET_DIR = path.join(HERE, 'assets');
+const LOGO_FILE = path.join(ASSET_DIR, 's33n-logo.png');
+// The supplied logo is 640x294; every placement keeps that proportion.
+const LOGO_RATIO = 640 / 294;
+
+// Body only speaks WinAnsi, so a bio with a symbol in it (♡, ꒰꒱, 𓆩𓆪)
+// came out as garbage. DejaVu Sans is embedded for the text and two small symbol
+// faces cover the decorative ranges, with a per-character fallback so a mixed
+// string is drawn exactly the way it was written on the profile.
+const FONTS = {
+  Body: 'DejaVuSans.ttf',
+  BodyBold: 'DejaVuSans-Bold.ttf',
+  BodyOblique: 'DejaVuSans-Oblique.ttf',
+  SymbolYi: 'NotoSansYi-Regular.ttf',
+  SymbolEg: 'NotoSansEgyptianHieroglyphs-Regular.ttf',
+  SymbolOdia: 'NotoSansOriya-Regular.ttf',
+};
+
+const SYMBOL_FONTS = ['SymbolYi', 'SymbolEg', 'SymbolOdia'];
+const FONT_CHAIN = {
+  Body: ['Body', ...SYMBOL_FONTS],
+  BodyBold: ['BodyBold', ...SYMBOL_FONTS],
+  BodyOblique: ['BodyOblique', ...SYMBOL_FONTS],
+};
+// Joiners and variation selectors have no glyph of their own and must not be
+// measured, or a bio full of them comes out with gaps in it.
+const INVISIBLE = new Set([0x200b, 0x200c, 0x200d, 0x200e, 0x200f, 0x2060, 0xfe0e, 0xfe0f]);
+const cmaps = new Map();
+
+function registerFonts(doc) {
+  for (const [name, file] of Object.entries(FONTS)) {
+    try {
+      doc.registerFont(name, path.join(ASSET_DIR, file));
+      cmaps.set(name, fontkit.openSync(path.join(ASSET_DIR, file)));
+    } catch {
+      /* a missing face only costs its own glyphs */
+    }
+  }
+}
+
+function covers(name, cp) {
+  const font = cmaps.get(name);
+  return Boolean(font && font.hasGlyphForCodePoint(cp));
+}
+
+function fontForChar(ch, base) {
+  const cp = ch.codePointAt(0);
+  for (const name of FONT_CHAIN[base] || [base]) if (covers(name, cp)) return name;
+  return null;
+}
+
+/** Splits a string into measured runs, one per font it needs. */
+function tokenizeText(doc, text, base, size) {
+  const tokens = [];
+  let cur = null;
+  for (const ch of String(text ?? '')) {
+    if (ch === '\n' || ch === '\r') {
+      tokens.push({ newline: true, width: 0 });
+      cur = null;
+      continue;
+    }
+    if (INVISIBLE.has(ch.codePointAt(0))) continue;
+    const space = /\s/.test(ch);
+    const font = space ? (cur && cur.font) || base : fontForChar(ch, base);
+    if (!font) {
+      // No bundled face draws this character: dropping it is better than
+      // writing a corrupted glyph into a shared report.
+      cur = null;
+      continue;
+    }
+    if (cur && cur.font === font && cur.space === space) cur.text += ch;
+    else {
+      cur = { font, text: ch, space };
+      tokens.push(cur);
+    }
+  }
+  for (const token of tokens) {
+    if (token.newline) continue;
+    doc.font(token.font).fontSize(size);
+    token.width = doc.widthOfString(token.text);
+  }
+  return tokens;
+}
+
+function trimLine(line) {
+  let end = line.length;
+  while (end > 0 && line[end - 1].space) end--;
+  return line.slice(0, end);
+}
+
+/** Greedy word wrap over tokens, never wider than maxWidth. */
+function wrapTokens(doc, tokens, maxWidth, size) {
+  const lines = [];
+  let line = [];
+  let width = 0;
+  const flush = () => {
+    lines.push(trimLine(line));
+    line = [];
+    width = 0;
+  };
+
+  for (const token of tokens) {
+    if (token.newline) {
+      flush();
+      continue;
+    }
+    if (token.space) {
+      if (!line.length) continue;
+      line.push(token);
+      width += token.width;
+      continue;
+    }
+    if (width + token.width > maxWidth && line.length) flush();
+    if (token.width > maxWidth) {
+      // One word wider than the column: break it by character.
+      let piece = null;
+      for (const ch of token.text) {
+        doc.font(token.font).fontSize(size);
+        const cw = doc.widthOfString(ch);
+        if (width + cw > maxWidth && line.length) flush();
+        if (piece && width + cw <= maxWidth) {
+          piece.text += ch;
+          piece.width += cw;
+        } else {
+          piece = { font: token.font, text: ch, space: false, width: cw };
+          line.push(piece);
+        }
+        width += cw;
+      }
+      continue;
+    }
+    line.push(token);
+    width += token.width;
+  }
+  flush();
+  return lines;
+}
+
+function drawTokenLines(doc, lines, x, y, { size, color, lineHeight }) {
+  lines.forEach((line, i) => {
+    let cx = x;
+    for (const token of line) {
+      if (!token.space) {
+        doc.font(token.font).fontSize(size).fillColor(color);
+        doc.text(token.text, cx, y + i * lineHeight, { lineBreak: false });
+      }
+      cx += token.width;
+    }
+  });
+  return lines.length * lineHeight;
+}
+
+/** Multi-line text with the symbol fallback. Returns the height it used. */
+function richText(
+  doc,
+  text,
+  x,
+  y,
+  { width, size = 7.8, color = C.ink, lineHeight = size * 1.34, maxLines = 0, base = 'Body' } = {}
+) {
+  const lines = wrapTokens(doc, tokenizeText(doc, text, base, size), width, size);
+  const shown = maxLines ? lines.slice(0, maxLines) : lines;
+  return drawTokenLines(doc, shown, x, y, { size, color, lineHeight });
+}
+
+/** One line of text with the symbol fallback, clipped to width. */
+function richLine(doc, text, x, y, { width, size = 6.8, color = C.ink, base = 'Body', link = null } = {}) {
+  const tokens = tokenizeText(doc, text, base, size);
+  let cx = x;
+  let clipped = false;
+  for (const token of tokens) {
+    if (token.newline || cx + token.width > x + width) {
+      clipped = true;
+      break;
+    }
+    if (!token.space) {
+      doc.font(token.font).fontSize(size).fillColor(color);
+      doc.text(token.text, cx, y, { lineBreak: false, link: link || undefined });
+    }
+    cx += token.width;
+  }
+  if (clipped && cx + 3 < x + width) {
+    doc.font('Body').fontSize(size).fillColor(color).text('…', cx, y, { lineBreak: false });
+  }
+  return cx - x;
+}
 
 const stateColor = (k) => (STATES[k] || STATES.unknown).color;
 
@@ -51,12 +245,12 @@ function need(doc, height, y) {
 
 function sectionTitle(doc, text, sub, y) {
   y = need(doc, 40, y);
-  doc.font('Helvetica-Bold').fontSize(11).fillColor(C.ink).text(text.toUpperCase(), x0(doc), y, {
+  doc.font('BodyBold').fontSize(11).fillColor(C.ink).text(text.toUpperCase(), x0(doc), y, {
     characterSpacing: 0.6,
   });
   let yy = doc.y + 2;
   if (sub) {
-    doc.font('Helvetica').fontSize(7.5).fillColor(C.muted).text(sub, x0(doc), yy, { width: pageWidth(doc) });
+    doc.font('Body').fontSize(7.5).fillColor(C.muted).text(sub, x0(doc), yy, { width: pageWidth(doc) });
     yy = doc.y;
   }
   doc
@@ -96,19 +290,30 @@ function legend(doc, x, y, w, totals, { size = 7.2 } = {}) {
   const all = stateTotal(totals);
   const items = STATE_ORDER.map((k) => ({
     k,
-    text: `${STATES[k].label}  ${fmtDuration(totals[k])}  ${all ? ((totals[k] / all) * 100).toFixed(1) : '0.0'}%`,
+    text: `${STATES[k].short || STATES[k].label}  ${fmtDuration(totals[k])}  ${
+      all ? ((totals[k] / all) * 100).toFixed(1) : '0.0'
+    }%`,
   }));
-  const colW = w / items.length;
-  items.forEach((it, i) => {
-    const cx = x + i * colW;
+
+  // Laid out one after another at their real width, so a wider face or a longer
+  // label can never spill under the next item or into the next section.
+  const measure = (text) => {
+    doc.font('Body').fontSize(size);
+    return doc.widthOfString(text);
+  };
+  let gap = 16;
+  const needed =
+    items.reduce((sum, it) => sum + 11 + measure(it.text), 0) + gap * (items.length - 1);
+  if (needed > w && items.length > 1) gap = Math.max(5, gap - (needed - w) / (items.length - 1));
+
+  let cx = x;
+  for (const it of items) {
     doc.save();
     doc.roundedRect(cx, y + 1.5, 7, 7, 1.5).fill(stateColor(it.k));
     doc.restore();
-    doc.font('Helvetica').fontSize(size).fillColor(C.ink).text(it.text, cx + 11, y, {
-      width: colW - 12,
-      lineBreak: false,
-    });
-  });
+    doc.font('Body').fontSize(size).fillColor(C.ink).text(it.text, cx + 11, y, { lineBreak: false });
+    cx += 11 + measure(it.text) + gap;
+  }
   return y + 14;
 }
 
@@ -120,16 +325,16 @@ function statCards(doc, x, y, w, cards, { perRow = 4, cardH = 44, gap = 8 } = {}
     if (col === 0 && i > 0) cy += cardH + gap;
     const cx = x + col * (cw + gap);
     panel(doc, cx, cy, cw, cardH);
-    doc.font('Helvetica').fontSize(6.6).fillColor(C.muted).text(c.label.toUpperCase(), cx + 8, cy + 7, {
+    doc.font('Body').fontSize(6.6).fillColor(C.muted).text(c.label.toUpperCase(), cx + 8, cy + 7, {
       width: cw - 14,
       lineBreak: false,
     });
-    doc.font('Helvetica-Bold').fontSize(13).fillColor(c.color || C.ink).text(String(c.value), cx + 8, cy + 17, {
+    doc.font('BodyBold').fontSize(13).fillColor(c.color || C.ink).text(String(c.value), cx + 8, cy + 17, {
       width: cw - 14,
       lineBreak: false,
     });
     if (c.note) {
-      doc.font('Helvetica').fontSize(6.2).fillColor(C.muted).text(c.note, cx + 8, cy + 33, {
+      doc.font('Body').fontSize(6.2).fillColor(C.muted).text(c.note, cx + 8, cy + 33, {
         width: cw - 14,
         lineBreak: false,
       });
@@ -142,7 +347,7 @@ function statCards(doc, x, y, w, cards, { perRow = 4, cardH = 44, gap = 8 } = {}
 function hoursPerDayChart(doc, x, y, w, h, days, { maxBars = 31 } = {}) {
   const shown = days.slice(-maxBars);
   if (!shown.length) {
-    doc.font('Helvetica').fontSize(8).fillColor(C.muted).text('No data in this window.', x, y);
+    doc.font('Body').fontSize(8).fillColor(C.muted).text('No data in this window.', x, y);
     return y + 20;
   }
   const maxHours = Math.max(1, ...shown.map((d) => stateTotal(d.totals) / 3600000));
@@ -161,7 +366,7 @@ function hoursPerDayChart(doc, x, y, w, h, days, { maxBars = 31 } = {}) {
     const gy = plotY + plotH - (plotH * i) / ticks;
     doc.strokeColor(C.grid).lineWidth(0.6).moveTo(plotX, gy).lineTo(plotX + plotW, gy).stroke();
     doc
-      .font('Helvetica')
+      .font('Body')
       .fontSize(6)
       .fillColor(C.muted)
       .text(tickLabel((maxHours * i) / ticks), x, gy - 3.5, { width: axisW - 4, align: 'right', lineBreak: false });
@@ -184,7 +389,7 @@ function hoursPerDayChart(doc, x, y, w, h, days, { maxBars = 31 } = {}) {
       doc.save();
       doc.translate(bx + barW / 2, plotY + plotH + 6).rotate(-60);
       doc
-        .font('Helvetica')
+        .font('Body')
         .fontSize(5.6)
         .fillColor(C.muted)
         .text(label, -18, 0, { width: 40, align: 'center', lineBreak: false });
@@ -210,7 +415,7 @@ function dayTimeline(doc, samples, x, y, w, days, { rowH = 13, labelW = 70 } = {
     const chartW = w - labelW;
     cursorY = need(doc, group.length * rowH + 22, cursorY);
     if (i > 0) {
-      doc.font('Helvetica').fontSize(6.5).fillColor(C.muted).text('(continued)', x, cursorY - 2);
+      doc.font('Body').fontSize(6.5).fillColor(C.muted).text('(continued)', x, cursorY - 2);
       cursorY += 10;
     }
     // hour header
@@ -218,7 +423,7 @@ function dayTimeline(doc, samples, x, y, w, days, { rowH = 13, labelW = 70 } = {
     for (let hh = 0; hh <= 24; hh += 3) {
       const gx = x + labelW + (chartW * hh) / 24;
       doc
-        .font('Helvetica')
+        .font('Body')
         .fontSize(5.8)
         .fillColor(C.muted)
         .text(String(hh).padStart(2, '0'), gx - 6, cursorY, { width: 14, align: 'center', lineBreak: false });
@@ -230,7 +435,7 @@ function dayTimeline(doc, samples, x, y, w, days, { rowH = 13, labelW = 70 } = {
       const dayStart = d.startMs;
       const dayLen = d.endMs - d.startMs;
       doc
-        .font('Helvetica')
+        .font('Body')
         .fontSize(6.3)
         .fillColor(C.ink)
         .text(`${d.weekday} ${formatDayKey(d.dayKey)}`, x, ry + 2.5, { width: labelW - 6, lineBreak: false });
@@ -275,7 +480,7 @@ function heatmap(doc, x, y, w, days, perHourDay, { colH = 12, labelW = 66 } = {}
   doc.save();
   for (let hh = 0; hh < 24; hh++) {
     doc
-      .font('Helvetica')
+      .font('Body')
       .fontSize(5.6)
       .fillColor(C.muted)
       .text(String(hh).padStart(2, '0'), x + labelW + hh * cellW, ry, {
@@ -293,7 +498,7 @@ function heatmap(doc, x, y, w, days, perHourDay, { colH = 12, labelW = 66 } = {}
 
   for (const dayKey of rows) {
     doc
-      .font('Helvetica')
+      .font('Body')
       .fontSize(6)
       .fillColor(C.ink)
       .text(`${WEEKDAYS[weekdayIndex(dayKey)]} ${formatDayKey(dayKey)}`, x, ry + 2.5, {
@@ -339,7 +544,7 @@ function hourOfDayChart(doc, x, y, w, h, hourOfDay) {
       stackY -= hh;
     }
     doc
-      .font('Helvetica')
+      .font('Body')
       .fontSize(5.6)
       .fillColor(C.muted)
       .text(String(i).padStart(2, '0'), bx - 2, baseY + 3, { width: barW + 4, align: 'center', lineBreak: false });
@@ -357,7 +562,7 @@ function hourOfDayChart(doc, x, y, w, h, hourOfDay) {
 function topGamesChart(doc, x, y, w, games, { rowH = 15, maxRows = 10 } = {}) {
   const rows = games.slice(0, maxRows);
   if (!rows.length) {
-    doc.font('Helvetica').fontSize(8).fillColor(C.muted).text('No game sessions recorded in this window.', x, y);
+    doc.font('Body').fontSize(8).fillColor(C.muted).text('No game sessions recorded in this window.', x, y);
     return y + 18;
   }
   const maxMs = rows[0].ms;
@@ -365,15 +570,11 @@ function topGamesChart(doc, x, y, w, games, { rowH = 15, maxRows = 10 } = {}) {
   const barMax = w - labelW - 62;
   rows.forEach((g, i) => {
     const ry = y + i * rowH;
-    const label = g.name.length > 34 ? g.name.slice(0, 33) + '.' : g.name;
-    doc.font('Helvetica').fontSize(7).fillColor(C.ink).text(label, x, ry + 2.5, {
-      width: labelW - 6,
-      lineBreak: false,
-    });
+    richLine(doc, g.name, x, ry + 2.5, { width: labelW - 6, size: 7, color: C.ink });
     const bw = Math.max(2, (g.ms / maxMs) * barMax);
     doc.fillColor(stateColor('ingame')).roundedRect(x + labelW, ry + 2, bw, rowH - 6, 1.5).fill();
     doc
-      .font('Helvetica')
+      .font('Body')
       .fontSize(6.4)
       .fillColor(C.muted)
       .text(`${fmtDuration(g.ms)} (${g.sessions}x)`, x + labelW + bw + 5, ry + 3, {
@@ -420,14 +621,14 @@ function sessionHistogram(doc, x, y, w, h, sessions) {
       if (bh > 0) doc.fillColor(stateColor(k)).rect(bx, y + plotH - bh, barW - 1.5, bh).fill();
       if (v > 0) {
         doc
-          .font('Helvetica')
+          .font('Body')
           .fontSize(5.4)
           .fillColor(C.muted)
           .text(String(v), bx - 2, y + plotH - bh - 7, { width: barW + 2, align: 'center', lineBreak: false });
       }
     });
     doc
-      .font('Helvetica')
+      .font('Body')
       .fontSize(6.2)
       .fillColor(C.ink)
       .text(buckets[i].label, x + i * slot, y + plotH + 4, { width: slot, align: 'center', lineBreak: false });
@@ -458,13 +659,13 @@ function weekdayChart(doc, x, y, w, h, weekdayHours) {
       stackY -= hh;
     }
     doc
-      .font('Helvetica')
+      .font('Body')
       .fontSize(6.4)
       .fillColor(C.ink)
       .text(WEEKDAYS[i], bx - 2, y + h - 14, { width: barW + 4, align: 'center', lineBreak: false });
     if (v.active > 0) {
       doc
-        .font('Helvetica')
+        .font('Body')
         .fontSize(6)
         .fillColor(C.muted)
         .text(fmtHours(v.active, 1), bx - 6, y + (h - 18) - hA - 8, {
@@ -492,7 +693,7 @@ function table(doc, x, y, w, columns, rows, opts = {}) {
     doc.rect(x, cy, w, headerH).fill('#EEF2F7');
     doc.restore();
     let cx = x + 4;
-    doc.font('Helvetica-Bold').fontSize(fontSize).fillColor(C.ink);
+    doc.font('BodyBold').fontSize(fontSize).fillColor(C.ink);
     for (const col of columns) {
       doc.text(col.label, cx, cy + 4, { width: col.width - 4, align: col.align || 'left', lineBreak: false });
       cx += col.width;
@@ -515,15 +716,24 @@ function table(doc, x, y, w, columns, rows, opts = {}) {
       doc.restore();
     }
     let cx = x + 4;
-    doc.font('Helvetica').fontSize(fontSize).fillColor(C.ink);
     for (const col of columns) {
       const val = row[col.key] == null ? '' : String(row[col.key]);
-      const truncated = val.length > col.clip ? val.slice(0, col.clip - 1) + '.' : val;
-      doc.text(truncated, cx, cursor + 3, {
-        width: col.width - 4,
-        align: col.align || 'left',
-        lineBreak: false,
-      });
+      if (col.align === 'right') {
+        doc.font('Body').fontSize(fontSize).fillColor(C.ink);
+        doc.text(clip(val, col.clip || 40), cx, cursor + 3, {
+          width: col.width - 4,
+          align: 'right',
+          lineBreak: false,
+        });
+      } else {
+        // Names and places can carry symbols, so they go through the font
+        // fallback instead of a plain text call.
+        richLine(doc, val, cx, cursor + 3, {
+          width: col.width - 4,
+          size: fontSize,
+          color: C.ink,
+        });
+      }
       cx += col.width;
     }
     cursor += rowH;
@@ -609,6 +819,7 @@ export function renderReport(
     friends = null,
     reportId = null,
     kindLabel = '',
+    documentName = null,
   } = {}
 ) {
   ensureDir(outputPath);
@@ -627,6 +838,7 @@ export function renderReport(
       Producer: BRAND.name,
     },
   });
+  registerFonts(doc);
   void subtitle;
   void kindLabel;
   const stream = fs.createWriteStream(outputPath);
@@ -639,50 +851,80 @@ export function renderReport(
   const localFrom = formatLocal(analysis.from);
   const localTo = formatLocal(analysis.to);
 
-  // ---- page 1: s33n cover + summary
+  // ---- page 1: s33n letterhead + summary
+  const headH = 58;
+  const headY = y0(doc) - 10;
   doc.save();
-  doc.rect(X, y0(doc) - 6, W, 30).fill('#F7F4FE');
+  doc.rect(X, headY, W, headH).fill(C.brandSoft);
   doc.restore();
-  doc.font('Helvetica-Bold').fontSize(24).fillColor(C.brand).text(BRAND.name, X + 6, y0(doc) + 1, {
+  doc
+    .strokeColor(C.brand)
+    .lineWidth(1.1)
+    .moveTo(X, headY + headH)
+    .lineTo(X + W, headY + headH)
+    .stroke();
+
+  const logoW = 94;
+  try {
+    doc.image(LOGO_FILE, X + 9, headY + 7, { width: logoW, height: logoW / LOGO_RATIO });
+  } catch {
+    doc.font('BodyBold').fontSize(22).fillColor(C.brand).text(BRAND.name, X + 9, headY + 12, {
+      lineBreak: false,
+    });
+  }
+  doc
+    .font('BodyBold')
+    .fontSize(7.4)
+    .fillColor(C.brand)
+    .text(`report ${displayReportId(id)}`, X, headY + 13, {
+      width: W - 8,
+      align: 'right',
+      lineBreak: false,
+    });
+  doc
+    .font('Body')
+    .fontSize(6.4)
+    .fillColor(C.muted)
+    .text('presence intelligence · document control', X, headY + 26, {
+      width: W - 8,
+      align: 'right',
+      lineBreak: false,
+    });
+  doc
+    .font('Body')
+    .fontSize(6.4)
+    .fillColor(C.muted)
+    .text(`${localFrom} · ${CONFIG.timezone}`, X, headY + 37, {
+      width: W - 8,
+      align: 'right',
+      lineBreak: false,
+    });
+
+  let y = headY + headH + 22;
+  doc.font('BodyBold').fontSize(16).fillColor(C.ink).text('Roblox presence report', X, y, {
     lineBreak: false,
   });
+  y += 22;
   doc
-    .font('Helvetica')
-    .fontSize(6.8)
-    .fillColor(C.muted)
-    .text(BRAND.tagline, X + 6, y0(doc) + 19, { lineBreak: false });
-  doc
-    .font('Helvetica')
-    .fontSize(7.2)
-    .fillColor(C.muted)
-    .text(`report id ${id}`, X, y0(doc) + 7, { width: W - 6, align: 'right', lineBreak: false });
-
-  doc
-    .font('Helvetica-Bold')
-    .fontSize(17)
-    .fillColor(C.ink)
-    .text('Roblox presence report', X, y0(doc) + 34);
-  doc
-    .font('Helvetica')
+    .font('Body')
     .fontSize(9)
     .fillColor(C.muted)
-    .text(title || 'Presence analysis', X, doc.y + 2);
+    .text(title || 'Presence analysis', X, y, { width: W, lineBreak: false });
+  y += 15;
   doc
-    .font('Helvetica')
+    .font('Body')
     .fontSize(8)
     .fillColor(C.ink)
-    .text(`Window: ${localFrom} -> ${localTo}  (${CONFIG.timezone}, Roeselare time)`, X, doc.y + 6);
-  doc
-    .font('Helvetica')
-    .fontSize(8)
-    .fillColor(C.muted)
-    .text(
-      `Account: ${profile?.displayName || '?'} (@${profile?.username || CONFIG.userId}) - ${CONFIG.profileUrl}`,
-      X,
-      doc.y + 3
-    );
-
-  let y = doc.y + 8;
+    .text(`Window: ${localFrom} -> ${localTo}  (${CONFIG.timezone})`, X, y, { lineBreak: false });
+  y += 13;
+  richLine(
+    doc,
+    `Account: ${profile?.displayName || '?'} (@${profile?.username || CONFIG.userId}) - ${CONFIG.profileUrl}`,
+    X,
+    y,
+    { width: W, size: 8, color: C.muted }
+  );
+  y += 17;
   y = bioPanel(doc, X, y, W, friends, profile);
   y += 6;
   y = stackedShareBar(doc, X, y, W, totals, { height: 20 });
@@ -887,6 +1129,15 @@ export function renderReport(
 
   void dy;
 
+  // ---- closing page: document control
+  brandFooter(doc, {
+    id,
+    documentName: documentName || `${BRAND.name} presence report`,
+    account: profile?.username ? `@${profile.username}` : String(CONFIG.userId),
+    kind: kindLabel,
+    issued: formatLocal(analysis.to),
+  });
+
   // s33n chrome on every page: wordmark, report id, page number.
   const range = doc.bufferedPageRange ? doc.bufferedPageRange() : null;
   if (range) {
@@ -904,6 +1155,12 @@ export function renderReport(
 
 function drawChrome(doc, page, total, reportId) {
   const top = doc.page.height - 30;
+  const margin = doc.page.margins.bottom;
+  // pdfkit starts a new page the moment text would reach the bottom margin, and
+  // this footer sits below that margin on purpose. Lifting the margin while it
+  // is drawn is what keeps the file at its real page count: without it every
+  // page came out followed by a blank one, so six pages became twelve.
+  doc.page.margins.bottom = 12;
   doc.save();
   doc
     .strokeColor(C.brand)
@@ -911,22 +1168,151 @@ function drawChrome(doc, page, total, reportId) {
     .moveTo(M, top - 8)
     .lineTo(doc.page.width - M, top - 8)
     .stroke();
-  doc.font('Helvetica-Bold').fontSize(9.5).fillColor(C.brand).text(BRAND.name, M, top, { lineBreak: false });
+  doc.font('BodyBold').fontSize(9.5).fillColor(C.brand).text(BRAND.name, M, top, { lineBreak: false });
   doc
-    .font('Helvetica')
+    .font('Body')
     .fontSize(6.3)
     .fillColor(C.muted)
-    .text(`report ${reportId}`, M + 26, top + 2.4, { lineBreak: false });
+    .text(`report ${displayReportId(reportId)}`, M + 30, top + 2.4, { lineBreak: false });
   doc
-    .font('Helvetica')
+    .font('Body')
     .fontSize(6.3)
     .fillColor(C.muted)
-    .text(`${BRAND.tagline}  ·  page ${page} / ${total}`, doc.page.width - M - 190, top + 2.4, {
-      width: 190,
+    .text(`${BRAND.tagline}  ·  page ${page} / ${total}`, doc.page.width - M - 210, top + 2.4, {
+      width: 210,
       align: 'right',
       lineBreak: false,
     });
   doc.restore();
+  doc.page.margins.bottom = margin;
+}
+
+/**
+ * The closing page: pure document control. A logo, the brand, and reference
+ * numbers that read like a registry entry without saying anything.
+ */
+function brandFooter(doc, { id, documentName, account, kind, issued }) {
+  newPage(doc);
+  const W = pageWidth(doc);
+  const X = x0(doc);
+  const midX = doc.page.width / 2;
+  const hex = crypto
+    .createHash('sha256')
+    .update(`${id}|${documentName}|${account}`)
+    .digest('hex')
+    .toUpperCase();
+  const pages = doc.bufferedPageRange ? doc.bufferedPageRange().count : 0;
+
+  const logoW = Math.min(210, W * 0.44);
+  const logoH = logoW / LOGO_RATIO;
+  const logoY = y0(doc) + 118;
+  try {
+    doc.image(LOGO_FILE, midX - logoW / 2, logoY, { width: logoW, height: logoH });
+  } catch {
+    doc.font('BodyBold').fontSize(30).fillColor(C.brand).text(BRAND.name, X, logoY, {
+      width: W,
+      align: 'center',
+      lineBreak: false,
+    });
+  }
+  let y = logoY + logoH + 20;
+
+  doc
+    .font('Body')
+    .fontSize(8.4)
+    .fillColor(C.brand)
+    .text('P R E S E N C E   I N T E L L I G E N C E', X, y, {
+      width: W,
+      align: 'center',
+      lineBreak: false,
+      characterSpacing: 1.4,
+    });
+  y += 15;
+  doc
+    .font('Body')
+    .fontSize(6.4)
+    .fillColor(C.muted)
+    .text('S33N · DOCUMENT CONTROL · REGISTERED RECORD', X, y, {
+      width: W,
+      align: 'center',
+      lineBreak: false,
+      characterSpacing: 0.7,
+    });
+  y += 18;
+  doc.strokeColor(C.brand).lineWidth(0.8).moveTo(X + W * 0.3, y).lineTo(X + W * 0.7, y).stroke();
+  y += 20;
+
+  const rows = [
+    ['DOCUMENT', documentName],
+    ['DOCUMENT REFERENCE', `S33N-PI-${id.slice(0, 4)}-${id.slice(4, 8)}-${id.slice(8)}`],
+    ['ACCOUNT REFERENCE', `${CONFIG.userId} · ${account}`],
+    ['ISSUE', `${issued} · ${CONFIG.timezone}`],
+    ['SERIES', `PRESENCE / ${String(kind || 'rolling').toUpperCase()}`],
+    ['REVISION', 'R1.0'],
+    ['CLASSIFICATION', 'INTERNAL · S33N OPERATIONS'],
+    ['VERIFICATION', `${hex.slice(0, 4)} ${hex.slice(4, 8)} ${hex.slice(8, 12)} ${hex.slice(12, 16)}`],
+    ['ARCHIVE NODE', `S33N/${id.slice(0, 2)}/${id.slice(2, 4)}/${id.slice(4, 10)}`],
+    ['BATCH / SEQUENCE', `${hex.slice(16, 19)} / ${hex.slice(19, 22)}`],
+    ['CHECKSUM · SHA-256', hex.slice(22, 54)],
+    ['PAGES', String(pages)],
+  ];
+
+  const labelW = W * 0.34;
+  rows.forEach(([label, value], i) => {
+    const ry = y + i * 16.5;
+    doc
+      .font('Body')
+      .fontSize(6)
+      .fillColor(C.muted)
+      .text(label, X, ry, { width: labelW - 6, lineBreak: false, characterSpacing: 0.5 });
+    richLine(doc, value, X + labelW, ry - 0.4, {
+      width: W - labelW,
+      size: 7.4,
+      color: C.ink,
+      base: 'BodyBold',
+    });
+    doc.strokeColor(C.rule).lineWidth(0.4).moveTo(X, ry + 13).lineTo(X + W, ry + 13).stroke();
+  });
+  y += rows.length * 16.5 + 18;
+
+  // Barcode: decorative, derived from the same checksum as the rest.
+  const barsW = W * 0.58;
+  const barsX = X + (W - barsW) / 2;
+  const unit = barsW / 150;
+  let bx = barsX;
+  doc.save();
+  for (let i = 0; i < 150 && bx < barsX + barsW; i++) {
+    const wide = parseInt(hex[i % hex.length], 16) % 3;
+    const barW = unit * (wide === 0 ? 0.9 : wide === 1 ? 1.8 : 2.7);
+    if (i % 2 === 0) doc.fillColor(C.ink).rect(bx, y, barW, 26).fill();
+    bx += barW + unit;
+  }
+  doc.restore();
+  y += 31;
+  doc
+    .font('Body')
+    .fontSize(6.2)
+    .fillColor(C.muted)
+    .text(hex.slice(0, 32).replace(/(.{8})(?=.)/g, '$1 '), X, y, {
+      width: W,
+      align: 'center',
+      lineBreak: false,
+      characterSpacing: 0.9,
+    });
+  y += 26;
+  doc.strokeColor(C.rule).lineWidth(0.5).moveTo(X, y).lineTo(X + W, y).stroke();
+  y += 8;
+  doc
+    .font('Body')
+    .fontSize(6.4)
+    .fillColor(C.muted)
+    .text(`${BRAND.name} · ${BRAND.tagline} · report ${displayReportId(id)}`, X, y, {
+      width: W,
+      align: 'center',
+      lineBreak: false,
+      characterSpacing: 0.6,
+    });
+  return y;
 }
 
 function bioPanel(doc, x, y, w, friends, profile) {
@@ -935,33 +1321,32 @@ function bioPanel(doc, x, y, w, friends, profile) {
   const asOf = friends?.asOfLocal || null;
   const label = `BIO${asOf ? `  ·  as of ${asOf}` : ''}`;
   const inner = w - 16;
-  doc.font('Helvetica').fontSize(7.8);
+  const size = 7.8;
+  const lineHeight = 10.6;
   const body = bio || (asOf ? 'No bio set.' : 'No profile snapshot yet.');
-  const textH = Math.min(doc.heightOfString(body, { width: inner }), 52);
-  const h = textH + 22;
+  // Four lines is what the panel is allowed; the bio is drawn run by run so a
+  // heart or a bracket pair keeps its own font instead of turning into junk.
+  const lines = wrapTokens(doc, tokenizeText(doc, body, 'Body', size), inner, size).slice(0, 4);
+  const h = lines.length * lineHeight + 19;
   y = need(doc, h + 8, y);
   panel(doc, x, y, w, h);
   doc
-    .font('Helvetica-Bold')
+    .font('BodyBold')
     .fontSize(6.2)
     .fillColor(C.brand)
     .text(label, x + 8, y + 6, { width: inner, lineBreak: false });
-  doc
-    .font('Helvetica')
-    .fontSize(7.8)
-    .fillColor(bio ? C.ink : C.muted)
-    .text(body, x + 8, y + 15, { width: inner, height: 52, ellipsis: true });
+  drawTokenLines(doc, lines, x + 8, y + 15, { size, color: bio ? C.ink : C.muted, lineHeight });
 
   if (friends?.bioChanged && friends?.previousBio) {
     const before = clip(friends.previousBio.replace(/\s+/g, ' '), 130);
-    doc
-      .font('Helvetica-Oblique')
-      .fontSize(6.4)
-      .fillColor(C.muted)
-      .text(`changed since ${friends.baselineLocal || 'yesterday'} · before: ${before}`, x + 8, y + h + 2, {
-        width: inner,
-      });
-    return y + h + 12;
+    const used = richText(
+      doc,
+      `changed since ${friends.baselineLocal || 'yesterday'} · before: ${before}`,
+      x + 8,
+      y + h + 3,
+      { width: inner, size: 6.4, color: C.muted, base: 'BodyOblique', lineHeight: 8.6, maxLines: 2 }
+    );
+    return y + h + 5 + used;
   }
   return y + h;
 }
@@ -983,7 +1368,7 @@ function friendsTable(doc, x, y, w, rows, { rowH = 12.6, fontSize = 6.8 } = {}) 
     doc.rect(x, cy, w, 14).fill('#EEF2F7');
     doc.restore();
     let hx = x + 4;
-    doc.font('Helvetica-Bold').fontSize(fontSize).fillColor(C.ink);
+    doc.font('BodyBold').fontSize(fontSize).fillColor(C.ink);
     for (const c of cols) {
       doc.text(c.label, hx, cy + 4, { width: c.width - 4, lineBreak: false });
       hx += c.width;
@@ -1007,14 +1392,17 @@ function friendsTable(doc, x, y, w, rows, { rowH = 12.6, fontSize = 6.8 } = {}) 
     }
     const colour = colourOf(r.status);
     let cx = x + 4;
-    doc
-      .font('Helvetica-Bold')
-      .fontSize(fontSize)
-      .fillColor(colour)
-      .text(clip(String(r.d || r.n || '-'), 42), cx, cy + 3, { width: cols[0].width - 4, lineBreak: false });
+    richLine(doc, r.d || r.n || '-', cx, cy + 3, {
+      width: cols[0].width - 4,
+      size: fontSize,
+      color: colour,
+      base: 'BodyBold',
+    });
     cx += cols[0].width;
+    // Roblox usernames are ASCII only, so this one keeps the plain text call
+    // and with it the clickable profile link.
     doc
-      .font('Helvetica')
+      .font('Body')
       .fontSize(fontSize)
       .fillColor(colour)
       .text(`@${clip(String(r.n || '-'), 30)}`, cx, cy + 3, {
@@ -1062,7 +1450,7 @@ function friendsSection(doc, x, y, w, friends, profile) {
 
   if (fr.hidden && !list.length) {
     doc
-      .font('Helvetica')
+      .font('Body')
       .fontSize(7.6)
       .fillColor(C.muted)
       .text('The friend list is not public, so only the friend count is shown.', x, y, { width: w });
@@ -1151,12 +1539,12 @@ function subHeading(doc, text, right, y) {
   doc.save();
   doc.roundedRect(x0(doc), y + 1.5, 4, 8, 1).fill(C.brand);
   doc.restore();
-  doc.font('Helvetica-Bold').fontSize(8.6).fillColor(C.ink).text(text, x0(doc) + 10, y + 0.5, {
+  doc.font('BodyBold').fontSize(8.6).fillColor(C.ink).text(text, x0(doc) + 10, y + 0.5, {
     lineBreak: false,
   });
   if (right) {
     doc
-      .font('Helvetica')
+      .font('Body')
       .fontSize(7)
       .fillColor(C.muted)
       .text(right, x0(doc), y + 2, { width: pageWidth(doc), align: 'right', lineBreak: false });
@@ -1180,7 +1568,7 @@ function friendsGamesChart(doc, x, y, w, games, { counts = {}, label = 'friends'
   const people = total ?? split.offline + split.online + split.ingame + split.studio;
 
   doc
-    .font('Helvetica')
+    .font('Body')
     .fontSize(7)
     .fillColor(C.muted)
     .text(`Where ${people} ${label} were at the snapshot`, x, y, { width: w });
@@ -1194,7 +1582,7 @@ function friendsGamesChart(doc, x, y, w, games, { counts = {}, label = 'friends'
     ['offline', `Offline ${split.offline}`],
   ];
   let lx = x;
-  doc.font('Helvetica').fontSize(6.8);
+  doc.font('Body').fontSize(6.8);
   for (const [k, text] of bits) {
     doc.save();
     doc.roundedRect(lx, cy + 1.5, 6, 6, 1.5).fill(stateColor(k));
@@ -1206,7 +1594,7 @@ function friendsGamesChart(doc, x, y, w, games, { counts = {}, label = 'friends'
 
   if (!games.length) {
     doc
-      .font('Helvetica')
+      .font('Body')
       .fontSize(7.6)
       .fillColor(C.muted)
       .text('Nobody on this list was in a game at that moment.', x, cy + 2, { width: w });
@@ -1218,15 +1606,11 @@ function friendsGamesChart(doc, x, y, w, games, { counts = {}, label = 'friends'
   const barMax = w - labelW - 72;
   games.slice(0, 8).forEach((g, i) => {
     const ry = cy + i * 15;
-    doc
-      .font('Helvetica')
-      .fontSize(7)
-      .fillColor(C.ink)
-      .text(clip(g.place, 34), x, ry + 2.5, { width: labelW - 6, lineBreak: false });
+    richLine(doc, g.place, x, ry + 2.5, { width: labelW - 6, size: 7, color: C.ink });
     const bw = Math.max(2, (g.players / maxPlayers) * barMax);
     doc.fillColor(stateColor('ingame')).roundedRect(x + labelW, ry + 2, bw, 9, 1.5).fill();
     doc
-      .font('Helvetica')
+      .font('Body')
       .fontSize(6.4)
       .fillColor(C.muted)
       .text(`${g.players} ${label === 'friends' ? 'friend' : 'person'}${g.players === 1 ? '' : 's'}`, x + labelW + bw + 5, ry + 3, {
@@ -1253,7 +1637,7 @@ function friendsGamesSection(doc, x, y, w, friends) {
 
   if (!list.length) {
     doc
-      .font('Helvetica')
+      .font('Body')
       .fontSize(7.8)
       .fillColor(C.muted)
       .text(
@@ -1313,7 +1697,9 @@ function describeSession(s) {
 }
 function clip(s, n) {
   if (!s) return '';
-  return s.length > n ? s.slice(0, n - 1) + '.' : s;
+  // Code points, not UTF-16 units, so a symbol is never cut in half.
+  const chars = [...String(s)];
+  return chars.length > n ? chars.slice(0, n - 1).join('') + '.' : chars.join('');
 }
 
 export { writeCsv, writeFriendsCsv, dayBreakdown };
