@@ -1103,7 +1103,7 @@ export function renderReport(
     W,
     [
       { key: 'day', label: 'Day', width: 56, clip: 14 },
-      { key: 'wd', label: 'Weekday', width: 38, clip: 10 },
+      { key: 'wd', label: 'Weekday', width: 48, clip: 10 },
       { key: 'offline', label: 'Offline', width: 50, align: 'right', clip: 10 },
       { key: 'online', label: 'Online', width: 50, align: 'right', clip: 10 },
       { key: 'ingame', label: 'In game', width: 50, align: 'right', clip: 10 },
@@ -1111,7 +1111,7 @@ export function renderReport(
       { key: 'active', label: 'Active', width: 50, align: 'right', clip: 10 },
       { key: 'cov', label: 'Coverage', width: 44, align: 'right', clip: 8 },
       { key: 'sessions', label: 'Sess.', width: 28, align: 'right', clip: 6 },
-      { key: 'top', label: 'Top place', width: W - 56 - 38 - 50 * 4 - 44 - 44 - 28, clip: 40 },
+      { key: 'top', label: 'Top place', width: W - 56 - 48 - 50 * 4 - 44 - 44 - 28, clip: 40 },
     ],
     analysis.days.map((d) => ({
       day: formatDayKey(d.dayKey),
