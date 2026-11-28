@@ -131,4 +131,6 @@ jobs:
         if: always() && (github.event_name == 'schedule' || inputs.mode == 'loop')
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: gh workflow run presence.yml --ref main -f mode=loop -f minutes=${{ inputs.minutes || '345' }}
+        # The successor always runs the full production length, so a short test
+        # loop still hands over to a normal one.
+        run: gh workflow run presence.yml --ref main -f mode=loop
