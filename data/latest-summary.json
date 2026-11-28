@@ -1,32 +1,27 @@
 {
-  "reportId": "336769115643",
-  "generatedAt": "2026-11-28T23:17:45.295Z",
+  "reportId": "745599391878",
+  "generatedAt": "2026-11-28T22:37:40.534Z",
   "kind": "rolling",
   "label": "last 24 hours",
   "userId": 10217466533,
   "profileUrl": "https://www.roblox.com/users/10217466533/profile",
   "timezone": "Europe/Brussels",
-  "from": "2026-11-27T23:17:43.620Z",
-  "to": "2026-11-28T23:17:43.620Z",
-  "fromLocal": "28/11/2026 00:17",
-  "toLocal": "29/11/2026 00:17",
-  "coverage": 0.7,
-  "trackedMinutes": 11,
+  "from": "2026-11-27T22:37:39.938Z",
+  "to": "2026-11-28T22:37:39.938Z",
+  "fromLocal": "27/11/2026 23:37",
+  "toLocal": "28/11/2026 23:37",
+  "coverage": 0,
+  "trackedMinutes": 0,
   "offlineMinutes": 0,
   "onlineMinutes": 0,
-  "ingameMinutes": 11,
-  "sessions": 1,
-  "gameSessions": 1,
+  "ingameMinutes": 0,
+  "sessions": 0,
+  "gameSessions": 0,
   "studioMinutes": 0,
-  "games": [
-    {
-      "name": "Unknown place",
-      "minutes": 11
-    }
-  ],
+  "games": [],
   "friends": {
-    "asOf": "29/11/2026 00:17",
-    "comparedWith": "29/11/2026 00:17",
+    "asOf": "28/11/2026 23:37",
+    "comparedWith": null,
     "count": 13,
     "added": 0,
     "removed": 0,
@@ -35,14 +30,19 @@
     "online": 0,
     "games": [
       {
+        "place": "Mukbang Game [Testing]🍚🏮!",
+        "players": 1,
+        "placeId": 74188431054457
+      },
+      {
         "place": "Unknown place",
-        "players": 2,
+        "players": 1,
         "placeId": null
       }
     ]
   },
-  "artifact": "(@datgxrl_n) 29-11-2026 00-17 report_s33n",
-  "pdf": "reports/(@datgxrl_n) 29-11-2026 00-17 report_s33n.pdf",
-  "csv": "reports/(@datgxrl_n) 29-11-2026 00-17 report_s33n.csv",
-  "friendsCsv": "reports/(@datgxrl_n) 29-11-2026 00-17 report_s33n friends.csv"
+  "artifact": "(@datgxrl_n) 28-11-2026 23-37 report_s33n",
+  "pdf": "reports/(@datgxrl_n) 28-11-2026 23-37 report_s33n.pdf",
+  "csv": "reports/(@datgxrl_n) 28-11-2026 23-37 report_s33n.csv",
+  "friendsCsv": "reports/(@datgxrl_n) 28-11-2026 23-37 report_s33n friends.csv"
 }
