@@ -735,7 +735,54 @@ export function renderReport(
   newPage(doc);
   friendsSection(doc, X, y0(doc), W, friends, profile);
 
-  // ---- page 3: timeline
+  // ---- games: the other half of the same story, straight after the people
+  newPage(doc);
+  let gy = sectionTitle(
+    doc,
+    'Games',
+    `What the account played in this window, then what everyone on the friends list was playing at the last profile snapshot${
+      friends?.asOfLocal ? ` (${friends.asOfLocal})` : ''
+    }.`,
+    y0(doc)
+  );
+  gy = subHeading(
+    doc,
+    'The account',
+    analysis.games.length
+      ? `${analysis.games.length} place${analysis.games.length === 1 ? '' : 's'} · ${fmtDuration(
+          analysis.totals.ingame
+        )} in a game`
+      : 'no game time in this window',
+    gy
+  );
+  gy = topGamesChart(doc, X, gy, W, analysis.games);
+  gy += 4;
+  if (analysis.games.length > 10) {
+    gy = table(
+      doc,
+      X,
+      gy,
+      W,
+      [
+        { key: 'name', label: 'Place', width: W - 190, clip: 70 },
+        { key: 'time', label: 'Time', width: 80, align: 'right' },
+        { key: 'sessions', label: 'Sessions', width: 60, align: 'right' },
+        { key: 'share', label: 'Share', width: 50, align: 'right' },
+      ],
+      analysis.games.map((g) => ({
+        name: g.name,
+        time: fmtDuration(g.ms),
+        sessions: g.sessions,
+        share: pct(g.ms, totals.ingame),
+      }))
+    );
+  }
+
+  gy += 10;
+  gy = need(doc, 150, gy);
+  gy = friendsGamesSection(doc, X, gy, W, friends);
+
+  // ---- timeline
   newPage(doc);
   let ty = sectionTitle(
     doc,
@@ -774,54 +821,7 @@ export function renderReport(
   hy = sectionTitle(doc, 'Weekday profile', 'Active hours per weekday: blue = online, orange = Studio, green = in a game.', hy);
   hy = weekdayChart(doc, X, hy, W, 110, analysis.weekdayHours);
 
-  // ---- page 4: games - your account, then your friends
-  newPage(doc);
-  let gy = sectionTitle(
-    doc,
-    'Games',
-    `Your places by time in this window, then what your friends were playing at the last profile snapshot${
-      friends?.asOfLocal ? ` (${friends.asOfLocal})` : ''
-    }.`,
-    y0(doc)
-  );
-  gy = subHeading(
-    doc,
-    'Your account',
-    analysis.games.length
-      ? `${analysis.games.length} place${analysis.games.length === 1 ? '' : 's'} · ${fmtDuration(
-          analysis.totals.ingame
-        )} in a game`
-      : 'no game time in this window',
-    gy
-  );
-  gy = topGamesChart(doc, X, gy, W, analysis.games);
-  gy += 4;
-  if (analysis.games.length > 10) {
-    gy = table(
-      doc,
-      X,
-      gy,
-      W,
-      [
-        { key: 'name', label: 'Place', width: W - 190, clip: 70 },
-        { key: 'time', label: 'Time', width: 80, align: 'right' },
-        { key: 'sessions', label: 'Sessions', width: 60, align: 'right' },
-        { key: 'share', label: 'Share', width: 50, align: 'right' },
-      ],
-      analysis.games.map((g) => ({
-        name: g.name,
-        time: fmtDuration(g.ms),
-        sessions: g.sessions,
-        share: pct(g.ms, totals.ingame),
-      }))
-    );
-  }
-
-  gy += 10;
-  gy = need(doc, 150, gy);
-  gy = friendsGamesSection(doc, X, gy, W, friends);
-
-  // ---- page 5: sessions
+  // ---- sessions
   newPage(doc);
   let sy = sectionTitle(
     doc,
@@ -1244,7 +1244,7 @@ function friendsGamesSection(doc, x, y, w, friends) {
 
   y = subHeading(
     doc,
-    'Your friends',
+    'The friends list',
     fr.asOfLocal
       ? `${counts.ingame || 0} in a game · ${counts.online || 0} online · ${counts.offline || 0} offline`
       : 'no snapshot yet',
@@ -1267,7 +1267,40 @@ function friendsGamesSection(doc, x, y, w, friends) {
     return doc.y + 10;
   }
 
-  return friendsGamesChart(doc, x, y, w, fr.games || [], { counts, total: list.length });
+  let yy = friendsGamesChart(doc, x, y, w, fr.games || [], { counts, total: list.length });
+
+  // The bars say how many; this says who, so the page is not half empty below
+  // them and the chapter answers the question on its own.
+  const busy = list.filter((f) => f.s === 'ingame' || f.s === 'online' || f.s === 'studio');
+  if (!busy.length) return yy;
+
+  yy = need(doc, 96, yy);
+  yy = subHeading(
+    doc,
+    'Who was where',
+    `${busy.length} of ${list.length} were not offline at that moment`,
+    yy
+  );
+  const cols = [
+    { key: 'name', label: 'Name', width: w * 0.34, clip: 38 },
+    { key: 'user', label: '@username', width: w * 0.25, clip: 32 },
+    { key: 'state', label: 'At the snapshot', width: w * 0.23, clip: 26 },
+    { key: 'where', label: 'Place', width: w * 0.18, clip: 40 },
+  ];
+  yy = table(
+    doc,
+    x,
+    yy,
+    w,
+    cols,
+    busy.map((f) => ({
+      name: f.d || f.n || String(f.i),
+      user: f.n ? `@${f.n}` : '',
+      state: f.s === 'ingame' ? 'In a game' : f.s === 'studio' ? 'In Studio' : 'Online',
+      where: f.s === 'ingame' ? f.g || '' : '',
+    }))
+  );
+  return yy;
 }
 
 function pct(ms, totals) {

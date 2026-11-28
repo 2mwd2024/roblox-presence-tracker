@@ -26,6 +26,10 @@ on:
         description: 'Optional day for the daily mode, dd/mm/yyyy'
         required: false
         default: ''
+      minutes:
+        description: 'How long the loop mode runs before handing off (default 345, the maximum is 355)'
+        required: false
+        default: '345'
 
 permissions:
   contents: write
@@ -83,7 +87,8 @@ jobs:
         env:
           ROBLOSECURITY_COOKIE: ${{ secrets.ROBLOSECURITY_COOKIE }}
           TZ: Europe/Brussels
-        run: bash tools/loop.sh 20700
+          LOOP_MINUTES: ${{ inputs.minutes || '345' }}
+        run: bash tools/loop.sh $(( ${LOOP_MINUTES:-345} * 60 ))
 
       - name: Upload report artifacts
         # One artifact per report, named exactly like the PDF inside it, e.g.
@@ -126,4 +131,4 @@ jobs:
         if: always() && (github.event_name == 'schedule' || inputs.mode == 'loop')
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: gh workflow run presence.yml --ref main -f mode=loop
+        run: gh workflow run presence.yml --ref main -f mode=loop -f minutes=${{ inputs.minutes || '345' }}
