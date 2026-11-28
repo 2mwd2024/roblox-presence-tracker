@@ -1,0 +1,13 @@
+node_modules/
+*.log
+.DS_Store
+.env
+.databranch/
+
+# samples and generated summaries live on the `data` branch
+data/*.jsonl
+data/*.json
+reports/_demo-samples.jsonl
+
+# per-run report bundle, uploaded as an artifact and never committed
+reports/current/

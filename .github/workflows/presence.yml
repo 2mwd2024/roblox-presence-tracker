@@ -1,0 +1,103 @@
+name: Roblox presence tracker
+
+on:
+  schedule:
+    # Every 10 minutes. GitHub may delay scheduled runs a little; the tracker
+    # treats gaps as "no data" instead of guessing.
+    - cron: '*/10 * * * *'
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'What to run'
+        required: true
+        default: 'report24h'
+        type: choice
+        options:
+          - report24h   # the easy button: PDF for the last 24 hours
+          - sample      # take one presence sample only
+          - daily       # rebuild the daily report
+      account:
+        description: 'Switch the tracked account: user id or profile link (leave empty to keep the current one)'
+        required: false
+        default: ''
+      day:
+        description: 'Optional day for the daily mode, dd/mm/yyyy'
+        required: false
+        default: ''
+
+permissions:
+  contents: write
+
+concurrency:
+  group: roblox-presence
+  cancel-in-progress: false
+
+jobs:
+  track:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Configure git identity
+        # Needed before the data-branch commit, and for the report commit later.
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install dependencies
+        run: |
+          if [ -f package-lock.json ]; then npm ci --omit=dev; else npm install --omit=dev --no-audit --no-fund; fi
+
+      - name: Load sample history (data branch)
+        run: bash tools/sync-data.sh pull
+
+      - name: Track presence / build report
+        env:
+          ROBLOSECURITY_COOKIE: ${{ secrets.ROBLOSECURITY_COOKIE }}
+          MODE: ${{ inputs.mode || 'auto' }}
+          ACCOUNT: ${{ inputs.account }}
+          DAY: ${{ inputs.day }}
+          TZ: Europe/Brussels
+        run: node src/index.js run
+
+      - name: Upload report artifacts
+        # One artifact per report, named exactly like the PDF inside it, e.g.
+        # "(@lomgmama2010) 29-11-2026 report_s33n". Only this run's files.
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ env.REPORT_ARTIFACT_NAME || 's33n report' }}
+          path: reports/current
+          if-no-files-found: ignore
+          retention-days: 30
+
+      - name: Save sample history (data branch)
+        run: bash tools/sync-data.sh push
+
+      - name: Commit reports and account settings to main
+        run: |
+          git worktree remove --force .databranch >/dev/null 2>&1 || true
+          git add -A reports config || true
+          if git diff --cached --quiet; then
+            echo "No changes to commit on main."
+            exit 0
+          fi
+          git commit -m "reports: $(date -u +%d/%m/%Y\ %H:%M) UTC"
+          for i in 1 2 3 4; do
+            if git pull --rebase --autostash origin "${GITHUB_REF_NAME}" && git push origin "HEAD:${GITHUB_REF_NAME}"; then
+              echo "Pushed."
+              exit 0
+            fi
+            sleep 5
+          done
+          echo "Could not push after retries" >&2
+          exit 1

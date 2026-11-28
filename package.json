@@ -1,0 +1,20 @@
+{
+  "name": "roblox-presence-tracker",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Logs a Roblox account's presence every 10 minutes and renders multi-graph PDF reports.",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "sample": "node src/index.js sample",
+    "report": "node src/index.js report --hours 24",
+    "daily": "node src/index.js daily",
+    "run": "node src/index.js run",
+    "demo": "node src/index.js demo"
+  },
+  "dependencies": {
+    "pdfkit": "^0.15.0"
+  }
+}
