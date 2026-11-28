@@ -2,9 +2,10 @@ name: Roblox presence tracker
 
 on:
   schedule:
-    # Every 10 minutes. GitHub may delay scheduled runs a little; the tracker
-    # treats gaps as "no data" instead of guessing.
-    - cron: '*/10 * * * *'
+    # Watchdog only. The real cadence comes from the loop job below: GitHub
+    # skips short-interval crons for hours without warning, so the tracker no
+    # longer depends on them.
+    - cron: '7 */6 * * *'
   workflow_dispatch:
     inputs:
       mode:
@@ -16,6 +17,7 @@ on:
           - report24h   # the easy button: PDF for the last 24 hours
           - sample      # take one presence sample only
           - daily       # rebuild the daily report
+          - loop        # continuous tracking for ~6 hours, then hand off
       account:
         description: 'Switch the tracked account: user id or profile link (leave empty to keep the current one)'
         required: false
@@ -27,6 +29,7 @@ on:
 
 permissions:
   contents: write
+  actions: write   # the loop dispatches its own successor
 
 concurrency:
   group: roblox-presence
@@ -35,7 +38,9 @@ concurrency:
 jobs:
   track:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    # The loop runs for 5h45m of the 6 hour job limit; single-shot modes finish
+    # in seconds and never come near it.
+    timeout-minutes: 355
 
     steps:
       - name: Checkout
@@ -62,6 +67,7 @@ jobs:
         run: bash tools/sync-data.sh pull
 
       - name: Track presence / build report
+        if: github.event_name != 'schedule' && inputs.mode != 'loop'
         env:
           ROBLOSECURITY_COOKIE: ${{ secrets.ROBLOSECURITY_COOKIE }}
           MODE: ${{ inputs.mode || 'auto' }}
@@ -70,9 +76,19 @@ jobs:
           TZ: Europe/Brussels
         run: node src/index.js run
 
+      - name: Continuous tracking
+        # One job samples every 10 minutes for 5h45m, so a dropped cron tick
+        # cannot leave a hole in the history.
+        if: github.event_name == 'schedule' || inputs.mode == 'loop'
+        env:
+          ROBLOSECURITY_COOKIE: ${{ secrets.ROBLOSECURITY_COOKIE }}
+          TZ: Europe/Brussels
+        run: bash tools/loop.sh 20700
+
       - name: Upload report artifacts
         # One artifact per report, named exactly like the PDF inside it, e.g.
         # "(@lomgmama2010) 29-11-2026 report_s33n". Only this run's files.
+        if: github.event_name != 'schedule' && inputs.mode != 'loop'
         uses: actions/upload-artifact@v4
         with:
           name: ${{ env.REPORT_ARTIFACT_NAME || 's33n report' }}
@@ -81,9 +97,11 @@ jobs:
           retention-days: 30
 
       - name: Save sample history (data branch)
+        if: github.event_name != 'schedule' && inputs.mode != 'loop'
         run: bash tools/sync-data.sh push
 
       - name: Commit reports and account settings to main
+        if: github.event_name != 'schedule' && inputs.mode != 'loop'
         run: |
           git worktree remove --force .databranch >/dev/null 2>&1 || true
           git add -A reports config || true
@@ -101,3 +119,11 @@ jobs:
           done
           echo "Could not push after retries" >&2
           exit 1
+
+      - name: Hand off to the next run
+        # Keeps the chain alive: each loop job starts the next one before it
+        # ends, so tracking continues without any cron tick.
+        if: always() && (github.event_name == 'schedule' || inputs.mode == 'loop')
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh workflow run presence.yml --ref main -f mode=loop
