@@ -1,50 +1,48 @@
 {
-  "reportId": "194039894634",
-  "generatedAt": "2026-11-29T16:31:20.820Z",
+  "reportId": "745599391878",
+  "generatedAt": "2026-11-28T22:37:40.534Z",
   "kind": "rolling",
   "label": "last 24 hours",
   "userId": 10217466533,
   "profileUrl": "https://www.roblox.com/users/10217466533/profile",
   "timezone": "Europe/Brussels",
-  "from": "2026-11-28T16:31:18.208Z",
-  "to": "2026-11-29T16:31:18.208Z",
-  "fromLocal": "28/11/2026 17:31",
-  "toLocal": "29/11/2026 17:31",
-  "coverage": 72.5,
-  "trackedMinutes": 1044,
-  "offlineMinutes": 582,
-  "onlineMinutes": 67,
-  "ingameMinutes": 395,
-  "sessions": 28,
-  "gameSessions": 9,
+  "from": "2026-11-27T22:37:39.938Z",
+  "to": "2026-11-28T22:37:39.938Z",
+  "fromLocal": "27/11/2026 23:37",
+  "toLocal": "28/11/2026 23:37",
+  "coverage": 0,
+  "trackedMinutes": 0,
+  "offlineMinutes": 0,
+  "onlineMinutes": 0,
+  "ingameMinutes": 0,
+  "sessions": 0,
+  "gameSessions": 0,
   "studioMinutes": 0,
-  "games": [
-    {
-      "name": "Unknown place",
-      "minutes": 372
-    },
-    {
-      "name": "Untitled Fling Game",
-      "minutes": 19
-    },
-    {
-      "name": "Murder Mystery 2",
-      "minutes": 4
-    }
-  ],
+  "games": [],
   "friends": {
-    "asOf": "29/11/2026 17:31",
-    "comparedWith": "29/11/2026 00:47",
+    "asOf": "28/11/2026 23:37",
+    "comparedWith": null,
     "count": 13,
-    "added": 2,
-    "removed": 2,
+    "added": 0,
+    "removed": 0,
     "hidden": false,
-    "inGame": 0,
-    "online": 1,
-    "games": []
+    "inGame": 2,
+    "online": 0,
+    "games": [
+      {
+        "place": "Mukbang Game [Testing]🍚🏮!",
+        "players": 1,
+        "placeId": 74188431054457
+      },
+      {
+        "place": "Unknown place",
+        "players": 1,
+        "placeId": null
+      }
+    ]
   },
-  "artifact": "(@datgxrl_n) 29-11-2026 17-31 report_s33n",
-  "pdf": "reports/(@datgxrl_n) 29-11-2026 17-31 report_s33n.pdf",
-  "csv": "reports/(@datgxrl_n) 29-11-2026 17-31 report_s33n.csv",
-  "friendsCsv": "reports/(@datgxrl_n) 29-11-2026 17-31 report_s33n friends.csv"
+  "artifact": "(@datgxrl_n) 28-11-2026 23-37 report_s33n",
+  "pdf": "reports/(@datgxrl_n) 28-11-2026 23-37 report_s33n.pdf",
+  "csv": "reports/(@datgxrl_n) 28-11-2026 23-37 report_s33n.csv",
+  "friendsCsv": "reports/(@datgxrl_n) 28-11-2026 23-37 report_s33n friends.csv"
 }
