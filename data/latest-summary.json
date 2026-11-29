@@ -1,39 +1,63 @@
 {
-  "reportId": "745599391878",
-  "generatedAt": "2026-11-28T22:37:40.534Z",
-  "kind": "rolling",
-  "label": "last 24 hours",
+  "reportId": "809087151159",
+  "generatedAt": "2026-11-29T23:08:24.946Z",
+  "kind": "daily",
+  "label": "29-11-2026",
   "userId": 10217466533,
   "profileUrl": "https://www.roblox.com/users/10217466533/profile",
   "timezone": "Europe/Brussels",
-  "from": "2026-11-27T22:37:39.938Z",
-  "to": "2026-11-28T22:37:39.938Z",
-  "fromLocal": "27/11/2026 23:37",
-  "toLocal": "28/11/2026 23:37",
-  "coverage": 0,
-  "trackedMinutes": 0,
-  "offlineMinutes": 0,
-  "onlineMinutes": 0,
-  "ingameMinutes": 0,
-  "sessions": 0,
-  "gameSessions": 0,
+  "from": "2026-11-28T23:00:00.000Z",
+  "to": "2026-11-29T23:00:00.000Z",
+  "fromLocal": "29/11/2026 00:00",
+  "toLocal": "30/11/2026 00:00",
+  "coverage": 99.5,
+  "trackedMinutes": 1433,
+  "offlineMinutes": 649,
+  "onlineMinutes": 115,
+  "ingameMinutes": 669,
+  "sessions": 41,
+  "gameSessions": 16,
   "studioMinutes": 0,
-  "games": [],
+  "games": [
+    {
+      "name": "Unknown place",
+      "minutes": 372
+    },
+    {
+      "name": "Untitled Fling Game",
+      "minutes": 230
+    },
+    {
+      "name": "[💀DUELS] Murderers VS Sheriffs",
+      "minutes": 19
+    },
+    {
+      "name": "Murder Mystery 2",
+      "minutes": 19
+    },
+    {
+      "name": "[🚇] Find The Anomaly",
+      "minutes": 10
+    },
+    {
+      "name": "Blade Ball",
+      "minutes": 10
+    },
+    {
+      "name": "Tower of Hell",
+      "minutes": 10
+    }
+  ],
   "friends": {
-    "asOf": "28/11/2026 23:37",
-    "comparedWith": null,
-    "count": 13,
-    "added": 0,
-    "removed": 0,
+    "asOf": "30/11/2026 00:08",
+    "comparedWith": "29/11/2026 00:47",
+    "count": 15,
+    "added": 4,
+    "removed": 2,
     "hidden": false,
-    "inGame": 2,
+    "inGame": 1,
     "online": 0,
     "games": [
-      {
-        "place": "Mukbang Game [Testing]🍚🏮!",
-        "players": 1,
-        "placeId": 74188431054457
-      },
       {
         "place": "Unknown place",
         "players": 1,
@@ -41,8 +65,8 @@
       }
     ]
   },
-  "artifact": "(@datgxrl_n) 28-11-2026 23-37 report_s33n",
-  "pdf": "reports/(@datgxrl_n) 28-11-2026 23-37 report_s33n.pdf",
-  "csv": "reports/(@datgxrl_n) 28-11-2026 23-37 report_s33n.csv",
-  "friendsCsv": "reports/(@datgxrl_n) 28-11-2026 23-37 report_s33n friends.csv"
+  "artifact": "(@datgxrl_n) 29-11-2026 report_s33n",
+  "pdf": "reports/(@datgxrl_n) 29-11-2026 report_s33n.pdf",
+  "csv": "reports/(@datgxrl_n) 29-11-2026 report_s33n.csv",
+  "friendsCsv": "reports/(@datgxrl_n) 29-11-2026 report_s33n friends.csv"
 }
