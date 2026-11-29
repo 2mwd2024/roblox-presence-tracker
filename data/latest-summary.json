@@ -1,39 +1,39 @@
 {
-  "reportId": "745599391878",
-  "generatedAt": "2026-11-28T22:37:40.534Z",
+  "reportId": "978026894578",
+  "generatedAt": "2026-11-29T11:14:46.130Z",
   "kind": "rolling",
   "label": "last 24 hours",
   "userId": 10217466533,
   "profileUrl": "https://www.roblox.com/users/10217466533/profile",
   "timezone": "Europe/Brussels",
-  "from": "2026-11-27T22:37:39.938Z",
-  "to": "2026-11-28T22:37:39.938Z",
-  "fromLocal": "27/11/2026 23:37",
-  "toLocal": "28/11/2026 23:37",
-  "coverage": 0,
-  "trackedMinutes": 0,
-  "offlineMinutes": 0,
-  "onlineMinutes": 0,
-  "ingameMinutes": 0,
-  "sessions": 0,
-  "gameSessions": 0,
+  "from": "2026-11-28T11:14:45.293Z",
+  "to": "2026-11-29T11:14:45.293Z",
+  "fromLocal": "28/11/2026 12:14",
+  "toLocal": "29/11/2026 12:14",
+  "coverage": 50.5,
+  "trackedMinutes": 728,
+  "offlineMinutes": 423,
+  "onlineMinutes": 19,
+  "ingameMinutes": 286,
+  "sessions": 10,
+  "gameSessions": 3,
   "studioMinutes": 0,
-  "games": [],
+  "games": [
+    {
+      "name": "Unknown place",
+      "minutes": 286
+    }
+  ],
   "friends": {
-    "asOf": "28/11/2026 23:37",
-    "comparedWith": null,
-    "count": 13,
-    "added": 0,
-    "removed": 0,
+    "asOf": "29/11/2026 12:14",
+    "comparedWith": "29/11/2026 00:47",
+    "count": 12,
+    "added": 1,
+    "removed": 2,
     "hidden": false,
-    "inGame": 2,
+    "inGame": 1,
     "online": 0,
     "games": [
-      {
-        "place": "Mukbang Game [Testing]🍚🏮!",
-        "players": 1,
-        "placeId": 74188431054457
-      },
       {
         "place": "Unknown place",
         "players": 1,
@@ -41,8 +41,8 @@
       }
     ]
   },
-  "artifact": "(@datgxrl_n) 28-11-2026 23-37 report_s33n",
-  "pdf": "reports/(@datgxrl_n) 28-11-2026 23-37 report_s33n.pdf",
-  "csv": "reports/(@datgxrl_n) 28-11-2026 23-37 report_s33n.csv",
-  "friendsCsv": "reports/(@datgxrl_n) 28-11-2026 23-37 report_s33n friends.csv"
+  "artifact": "(@datgxrl_n) 29-11-2026 12-14 report_s33n",
+  "pdf": "reports/(@datgxrl_n) 29-11-2026 12-14 report_s33n.pdf",
+  "csv": "reports/(@datgxrl_n) 29-11-2026 12-14 report_s33n.csv",
+  "friendsCsv": "reports/(@datgxrl_n) 29-11-2026 12-14 report_s33n friends.csv"
 }
