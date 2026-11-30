@@ -1,72 +1,57 @@
 {
-  "reportId": "809087151159",
-  "generatedAt": "2026-11-29T23:08:24.946Z",
+  "reportId": "552346372249",
+  "generatedAt": "2026-11-30T23:00:57.241Z",
   "kind": "daily",
-  "label": "29-11-2026",
+  "label": "30-11-2026",
   "userId": 10217466533,
   "profileUrl": "https://www.roblox.com/users/10217466533/profile",
   "timezone": "Europe/Brussels",
-  "from": "2026-11-28T23:00:00.000Z",
-  "to": "2026-11-29T23:00:00.000Z",
-  "fromLocal": "29/11/2026 00:00",
-  "toLocal": "30/11/2026 00:00",
-  "coverage": 99.5,
-  "trackedMinutes": 1433,
-  "offlineMinutes": 649,
-  "onlineMinutes": 115,
-  "ingameMinutes": 669,
-  "sessions": 41,
-  "gameSessions": 16,
+  "from": "2026-11-29T23:00:00.000Z",
+  "to": "2026-11-30T23:00:00.000Z",
+  "fromLocal": "30/11/2026 00:00",
+  "toLocal": "01/12/2026 00:00",
+  "coverage": 100,
+  "trackedMinutes": 1440,
+  "offlineMinutes": 974,
+  "onlineMinutes": 38,
+  "ingameMinutes": 428,
+  "sessions": 19,
+  "gameSessions": 9,
   "studioMinutes": 0,
   "games": [
     {
       "name": "Unknown place",
-      "minutes": 372
+      "minutes": 381
     },
     {
       "name": "Untitled Fling Game",
-      "minutes": 230
-    },
-    {
-      "name": "[💀DUELS] Murderers VS Sheriffs",
-      "minutes": 19
-    },
-    {
-      "name": "Murder Mystery 2",
-      "minutes": 19
-    },
-    {
-      "name": "[🚇] Find The Anomaly",
-      "minutes": 10
-    },
-    {
-      "name": "Blade Ball",
-      "minutes": 10
-    },
-    {
-      "name": "Tower of Hell",
-      "minutes": 10
+      "minutes": 47
     }
   ],
   "friends": {
-    "asOf": "30/11/2026 00:08",
-    "comparedWith": "29/11/2026 00:47",
-    "count": 15,
-    "added": 4,
-    "removed": 2,
+    "asOf": "01/12/2026 00:00",
+    "comparedWith": "30/11/2026 00:08",
+    "count": 12,
+    "added": 0,
+    "removed": 3,
     "hidden": false,
-    "inGame": 1,
+    "inGame": 3,
     "online": 0,
     "games": [
       {
         "place": "Unknown place",
-        "players": 1,
+        "players": 2,
         "placeId": null
+      },
+      {
+        "place": "(学乱) Gakuran",
+        "players": 1,
+        "placeId": 128736949265057
       }
     ]
   },
-  "artifact": "(@datgxrl_n) 29-11-2026 report_s33n",
-  "pdf": "reports/(@datgxrl_n) 29-11-2026 report_s33n.pdf",
-  "csv": "reports/(@datgxrl_n) 29-11-2026 report_s33n.csv",
-  "friendsCsv": "reports/(@datgxrl_n) 29-11-2026 report_s33n friends.csv"
+  "artifact": "(@datgxrl_n) 30-11-2026 report_s33n",
+  "pdf": "reports/(@datgxrl_n) 30-11-2026 report_s33n.pdf",
+  "csv": "reports/(@datgxrl_n) 30-11-2026 report_s33n.csv",
+  "friendsCsv": "reports/(@datgxrl_n) 30-11-2026 report_s33n friends.csv"
 }
