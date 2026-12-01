@@ -1,53 +1,48 @@
 {
-  "reportId": "512954967312",
-  "generatedAt": "2026-12-01T23:09:21.346Z",
-  "kind": "rolling",
-  "label": "last 24 hours",
-  "userId": 118365808,
-  "profileUrl": "https://www.roblox.com/users/118365808/profile",
+  "reportId": "294757125629",
+  "generatedAt": "2026-12-01T23:02:48.723Z",
+  "kind": "daily",
+  "label": "01-12-2026",
+  "userId": 10217466533,
+  "profileUrl": "https://www.roblox.com/users/10217466533/profile",
   "timezone": "Europe/Brussels",
-  "from": "2026-11-30T23:09:18.955Z",
-  "to": "2026-12-01T23:09:18.955Z",
-  "fromLocal": "01/12/2026 00:09",
-  "toLocal": "02/12/2026 00:09",
-  "coverage": 0,
-  "trackedMinutes": 0,
-  "offlineMinutes": 0,
-  "onlineMinutes": 0,
-  "ingameMinutes": 0,
-  "sessions": 0,
-  "gameSessions": 0,
+  "from": "2026-11-30T23:00:00.000Z",
+  "to": "2026-12-01T23:00:00.000Z",
+  "fromLocal": "01/12/2026 00:00",
+  "toLocal": "02/12/2026 00:00",
+  "coverage": 100,
+  "trackedMinutes": 1440,
+  "offlineMinutes": 1069,
+  "onlineMinutes": 48,
+  "ingameMinutes": 323,
+  "sessions": 14,
+  "gameSessions": 5,
   "studioMinutes": 0,
-  "games": [],
+  "games": [
+    {
+      "name": "Unknown place",
+      "minutes": 323
+    }
+  ],
   "friends": {
-    "asOf": "02/12/2026 00:09",
-    "comparedWith": "02/12/2026 00:09",
-    "count": 161,
-    "added": 0,
+    "asOf": "02/12/2026 00:02",
+    "comparedWith": "01/12/2026 00:00",
+    "count": 13,
+    "added": 1,
     "removed": 0,
     "hidden": false,
-    "inGame": 3,
-    "online": 1,
+    "inGame": 2,
+    "online": 0,
     "games": [
       {
-        "place": "[🩹HEALTH] Ragdoll Research",
-        "players": 1,
-        "placeId": 135264274035761
-      },
-      {
-        "place": "Neighbors 🔊",
-        "players": 1,
-        "placeId": 12699642568
-      },
-      {
         "place": "Unknown place",
-        "players": 1,
+        "players": 2,
         "placeId": null
       }
     ]
   },
-  "artifact": "(@sukezai) 02-12-2026 00-09 report_s33n",
-  "pdf": "reports/(@sukezai) 02-12-2026 00-09 report_s33n.pdf",
-  "csv": "reports/(@sukezai) 02-12-2026 00-09 report_s33n.csv",
-  "friendsCsv": "reports/(@sukezai) 02-12-2026 00-09 report_s33n friends.csv"
+  "artifact": "(@datgxrl_n) 01-12-2026 report_s33n",
+  "pdf": "reports/(@datgxrl_n) 01-12-2026 report_s33n.pdf",
+  "csv": "reports/(@datgxrl_n) 01-12-2026 report_s33n.csv",
+  "friendsCsv": "reports/(@datgxrl_n) 01-12-2026 report_s33n friends.csv"
 }
