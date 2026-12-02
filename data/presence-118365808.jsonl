@@ -134,3 +134,4 @@
 {"t":"2026-12-02T19:53:26.830Z","u":118365808,"state":"offline","raw":0}
 {"t":"2026-12-02T20:02:59.384Z","u":118365808,"state":"offline","raw":0}
 {"t":"2026-12-02T20:12:31.842Z","u":118365808,"state":"online","raw":1}
+{"t":"2026-12-02T20:22:04.489Z","u":118365808,"state":"ingame","raw":2,"location":"[DT] Vaktovian Pitgrounds","placeId":9202946321}
