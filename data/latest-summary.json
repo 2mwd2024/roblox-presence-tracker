@@ -1,48 +1,69 @@
 {
-  "reportId": "294757125629",
-  "generatedAt": "2026-12-01T23:02:48.723Z",
+  "reportId": "285597227521",
+  "generatedAt": "2026-12-02T23:04:57.580Z",
   "kind": "daily",
-  "label": "01-12-2026",
-  "userId": 10217466533,
-  "profileUrl": "https://www.roblox.com/users/10217466533/profile",
+  "label": "02-12-2026",
+  "userId": 118365808,
+  "profileUrl": "https://www.roblox.com/users/118365808/profile",
   "timezone": "Europe/Brussels",
-  "from": "2026-11-30T23:00:00.000Z",
-  "to": "2026-12-01T23:00:00.000Z",
-  "fromLocal": "01/12/2026 00:00",
-  "toLocal": "02/12/2026 00:00",
-  "coverage": 100,
-  "trackedMinutes": 1440,
-  "offlineMinutes": 1069,
-  "onlineMinutes": 48,
-  "ingameMinutes": 323,
-  "sessions": 14,
-  "gameSessions": 5,
+  "from": "2026-12-01T23:00:00.000Z",
+  "to": "2026-12-02T23:00:00.000Z",
+  "fromLocal": "02/12/2026 00:00",
+  "toLocal": "03/12/2026 00:00",
+  "coverage": 99.1,
+  "trackedMinutes": 1428,
+  "offlineMinutes": 1117,
+  "onlineMinutes": 163,
+  "ingameMinutes": 148,
+  "sessions": 28,
+  "gameSessions": 8,
   "studioMinutes": 0,
   "games": [
     {
-      "name": "Unknown place",
-      "minutes": 323
+      "name": "Star Wars: Roleplay",
+      "minutes": 58
+    },
+    {
+      "name": "[FREE DT] Nova Station",
+      "minutes": 38
+    },
+    {
+      "name": "Obby Creator",
+      "minutes": 29
+    },
+    {
+      "name": "[DT] Karrik Point Solstice",
+      "minutes": 14
+    },
+    {
+      "name": "[DT] Vaktovian Pitgrounds",
+      "minutes": 10
     }
   ],
   "friends": {
-    "asOf": "02/12/2026 00:02",
-    "comparedWith": "01/12/2026 00:00",
-    "count": 13,
-    "added": 1,
+    "asOf": "03/12/2026 00:04",
+    "comparedWith": "02/12/2026 00:57",
+    "count": 161,
+    "added": 0,
     "removed": 0,
     "hidden": false,
     "inGame": 2,
     "online": 0,
     "games": [
       {
-        "place": "Unknown place",
-        "players": 2,
-        "placeId": null
+        "place": "[DT] Karrik Point Solstice",
+        "players": 1,
+        "placeId": 135699891610166
+      },
+      {
+        "place": "🎅 +1 Speed Keyboard Escape | Candy & Chocolate",
+        "players": 1,
+        "placeId": 95082159892680
       }
     ]
   },
-  "artifact": "(@datgxrl_n) 01-12-2026 report_s33n",
-  "pdf": "reports/(@datgxrl_n) 01-12-2026 report_s33n.pdf",
-  "csv": "reports/(@datgxrl_n) 01-12-2026 report_s33n.csv",
-  "friendsCsv": "reports/(@datgxrl_n) 01-12-2026 report_s33n friends.csv"
+  "artifact": "(@sukezai) 02-12-2026 report_s33n",
+  "pdf": "reports/(@sukezai) 02-12-2026 report_s33n.pdf",
+  "csv": "reports/(@sukezai) 02-12-2026 report_s33n.csv",
+  "friendsCsv": "reports/(@sukezai) 02-12-2026 report_s33n friends.csv"
 }
