@@ -1,69 +1,74 @@
 {
-  "reportId": "285597227521",
-  "generatedAt": "2026-12-02T23:04:57.580Z",
+  "reportId": "992729394239",
+  "generatedAt": "2026-12-03T23:08:26.330Z",
   "kind": "daily",
-  "label": "02-12-2026",
+  "label": "03-12-2026",
   "userId": 118365808,
   "profileUrl": "https://www.roblox.com/users/118365808/profile",
   "timezone": "Europe/Brussels",
-  "from": "2026-12-01T23:00:00.000Z",
-  "to": "2026-12-02T23:00:00.000Z",
-  "fromLocal": "02/12/2026 00:00",
-  "toLocal": "03/12/2026 00:00",
-  "coverage": 99.1,
-  "trackedMinutes": 1428,
-  "offlineMinutes": 1117,
-  "onlineMinutes": 163,
-  "ingameMinutes": 148,
-  "sessions": 28,
-  "gameSessions": 8,
+  "from": "2026-12-02T23:00:00.000Z",
+  "to": "2026-12-03T23:00:00.000Z",
+  "fromLocal": "03/12/2026 00:00",
+  "toLocal": "04/12/2026 00:00",
+  "coverage": 100,
+  "trackedMinutes": 1440,
+  "offlineMinutes": 1072,
+  "onlineMinutes": 162,
+  "ingameMinutes": 205,
+  "sessions": 22,
+  "gameSessions": 7,
   "studioMinutes": 0,
   "games": [
     {
       "name": "Star Wars: Roleplay",
-      "minutes": 58
+      "minutes": 134
     },
     {
-      "name": "[FREE DT] Nova Station",
+      "name": "[FREE DT] Onyx Citadel ",
       "minutes": 38
     },
     {
       "name": "Obby Creator",
-      "minutes": 29
+      "minutes": 19
+    },
+    {
+      "name": "[DT] Risky Reels",
+      "minutes": 10
     },
     {
       "name": "[DT] Karrik Point Solstice",
-      "minutes": 14
-    },
-    {
-      "name": "[DT] Vaktovian Pitgrounds",
-      "minutes": 10
+      "minutes": 5
     }
   ],
   "friends": {
-    "asOf": "03/12/2026 00:04",
-    "comparedWith": "02/12/2026 00:57",
+    "asOf": "04/12/2026 00:08",
+    "comparedWith": "03/12/2026 00:04",
     "count": 161,
     "added": 0,
     "removed": 0,
     "hidden": false,
-    "inGame": 2,
+    "inGame": 6,
     "online": 0,
     "games": [
       {
-        "place": "[DT] Karrik Point Solstice",
-        "players": 1,
-        "placeId": 135699891610166
+        "place": "Unknown place",
+        "players": 4,
+        "placeId": null
       },
       {
-        "place": "🎅 +1 Speed Keyboard Escape | Candy & Chocolate",
+        "place": "[FREE DT] Mataro Fortress District",
         "players": 1,
-        "placeId": 95082159892680
+        "placeId": 82023579765520
+      },
+      {
+        "place": "Neighbors 🔊",
+        "players": 1,
+        "placeId": 82814036384122
       }
     ]
   },
-  "artifact": "(@sukezai) 02-12-2026 report_s33n",
-  "pdf": "reports/(@sukezai) 02-12-2026 report_s33n.pdf",
-  "csv": "reports/(@sukezai) 02-12-2026 report_s33n.csv",
-  "friendsCsv": "reports/(@sukezai) 02-12-2026 report_s33n friends.csv"
+  "artifact": "(@sukezai) 03-12-2026 report_s33n",
+  "pdf": "reports/(@sukezai) 03-12-2026 report_s33n.pdf",
+  "csv": "reports/(@sukezai) 03-12-2026 report_s33n.csv",
+  "friendsCsv": "reports/(@sukezai) 03-12-2026 report_s33n friends.csv"
 }
