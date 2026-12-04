@@ -1,74 +1,53 @@
 {
-  "reportId": "992729394239",
-  "generatedAt": "2026-12-03T23:08:26.330Z",
+  "reportId": "789616307005",
+  "generatedAt": "2026-12-04T23:00:31.696Z",
   "kind": "daily",
-  "label": "03-12-2026",
+  "label": "04-12-2026",
   "userId": 118365808,
   "profileUrl": "https://www.roblox.com/users/118365808/profile",
   "timezone": "Europe/Brussels",
-  "from": "2026-12-02T23:00:00.000Z",
-  "to": "2026-12-03T23:00:00.000Z",
-  "fromLocal": "03/12/2026 00:00",
-  "toLocal": "04/12/2026 00:00",
+  "from": "2026-12-03T23:00:00.000Z",
+  "to": "2026-12-04T23:00:00.000Z",
+  "fromLocal": "04/12/2026 00:00",
+  "toLocal": "05/12/2026 00:00",
   "coverage": 100,
   "trackedMinutes": 1440,
-  "offlineMinutes": 1072,
-  "onlineMinutes": 162,
-  "ingameMinutes": 205,
-  "sessions": 22,
-  "gameSessions": 7,
+  "offlineMinutes": 1440,
+  "onlineMinutes": 0,
+  "ingameMinutes": 0,
+  "sessions": 1,
+  "gameSessions": 0,
   "studioMinutes": 0,
-  "games": [
-    {
-      "name": "Star Wars: Roleplay",
-      "minutes": 134
-    },
-    {
-      "name": "[FREE DT] Onyx Citadel ",
-      "minutes": 38
-    },
-    {
-      "name": "Obby Creator",
-      "minutes": 19
-    },
-    {
-      "name": "[DT] Risky Reels",
-      "minutes": 10
-    },
-    {
-      "name": "[DT] Karrik Point Solstice",
-      "minutes": 5
-    }
-  ],
+  "games": [],
   "friends": {
-    "asOf": "04/12/2026 00:08",
-    "comparedWith": "03/12/2026 00:04",
+    "asOf": "05/12/2026 00:00",
+    "comparedWith": "04/12/2026 00:08",
     "count": 161,
     "added": 0,
     "removed": 0,
     "hidden": false,
-    "inGame": 6,
-    "online": 0,
+    "inGame": 4,
+    "online": 1,
     "games": [
       {
         "place": "Unknown place",
-        "players": 4,
+        "players": 2,
         "placeId": null
       },
       {
-        "place": "[FREE DT] Mataro Fortress District",
+        "place": "Cave Diving Simulator",
         "players": 1,
-        "placeId": 82023579765520
+        "placeId": 92555404244005
       },
       {
-        "place": "Neighbors 🔊",
+        "place": "The Legions of the Republic ",
         "players": 1,
-        "placeId": 82814036384122
+        "placeId": 128748458621907
       }
     ]
   },
-  "artifact": "(@sukezai) 03-12-2026 report_s33n",
-  "pdf": "reports/(@sukezai) 03-12-2026 report_s33n.pdf",
-  "csv": "reports/(@sukezai) 03-12-2026 report_s33n.csv",
-  "friendsCsv": "reports/(@sukezai) 03-12-2026 report_s33n friends.csv"
+  "artifact": "(@sukezai) 04-12-2026 report_s33n",
+  "pdf": "reports/(@sukezai) 04-12-2026 report_s33n.pdf",
+  "csv": "reports/(@sukezai) 04-12-2026 report_s33n.csv",
+  "friendsCsv": "reports/(@sukezai) 04-12-2026 report_s33n friends.csv"
 }
