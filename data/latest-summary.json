@@ -1,15 +1,15 @@
 {
-  "reportId": "230967690533",
-  "generatedAt": "2026-12-05T00:08:02.513Z",
-  "kind": "rolling",
-  "label": "last 24 hours",
+  "reportId": "789616307005",
+  "generatedAt": "2026-12-04T23:00:31.696Z",
+  "kind": "daily",
+  "label": "04-12-2026",
   "userId": 118365808,
   "profileUrl": "https://www.roblox.com/users/118365808/profile",
   "timezone": "Europe/Brussels",
-  "from": "2026-12-04T00:07:59.971Z",
-  "to": "2026-12-05T00:07:59.971Z",
-  "fromLocal": "04/12/2026 01:07",
-  "toLocal": "05/12/2026 01:07",
+  "from": "2026-12-03T23:00:00.000Z",
+  "to": "2026-12-04T23:00:00.000Z",
+  "fromLocal": "04/12/2026 00:00",
+  "toLocal": "05/12/2026 00:00",
   "coverage": 100,
   "trackedMinutes": 1440,
   "offlineMinutes": 1440,
@@ -20,14 +20,14 @@
   "studioMinutes": 0,
   "games": [],
   "friends": {
-    "asOf": "05/12/2026 01:08",
-    "comparedWith": "05/12/2026 01:08",
+    "asOf": "05/12/2026 00:00",
+    "comparedWith": "04/12/2026 00:08",
     "count": 161,
     "added": 0,
     "removed": 0,
     "hidden": false,
     "inGame": 4,
-    "online": 2,
+    "online": 1,
     "games": [
       {
         "place": "Unknown place",
@@ -35,19 +35,19 @@
         "placeId": null
       },
       {
-        "place": "Silent Killer Simulator",
+        "place": "Cave Diving Simulator",
         "players": 1,
-        "placeId": 128896373305424
+        "placeId": 92555404244005
       },
       {
         "place": "The Legions of the Republic ",
         "players": 1,
-        "placeId": 114154569485565
+        "placeId": 128748458621907
       }
     ]
   },
-  "artifact": "(@sukezai) 05-12-2026 01-08 report_s33n",
-  "pdf": "reports/(@sukezai) 05-12-2026 01-08 report_s33n.pdf",
-  "csv": "reports/(@sukezai) 05-12-2026 01-08 report_s33n.csv",
-  "friendsCsv": "reports/(@sukezai) 05-12-2026 01-08 report_s33n friends.csv"
+  "artifact": "(@sukezai) 04-12-2026 report_s33n",
+  "pdf": "reports/(@sukezai) 04-12-2026 report_s33n.pdf",
+  "csv": "reports/(@sukezai) 04-12-2026 report_s33n.csv",
+  "friendsCsv": "reports/(@sukezai) 04-12-2026 report_s33n friends.csv"
 }
