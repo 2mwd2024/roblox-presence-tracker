@@ -1,53 +1,58 @@
 {
-  "reportId": "789616307005",
-  "generatedAt": "2026-12-04T23:00:31.696Z",
+  "reportId": "677808106973",
+  "generatedAt": "2026-12-05T23:02:42.430Z",
   "kind": "daily",
-  "label": "04-12-2026",
+  "label": "05-12-2026",
   "userId": 118365808,
   "profileUrl": "https://www.roblox.com/users/118365808/profile",
   "timezone": "Europe/Brussels",
-  "from": "2026-12-03T23:00:00.000Z",
-  "to": "2026-12-04T23:00:00.000Z",
-  "fromLocal": "04/12/2026 00:00",
-  "toLocal": "05/12/2026 00:00",
+  "from": "2026-12-04T23:00:00.000Z",
+  "to": "2026-12-05T23:00:00.000Z",
+  "fromLocal": "05/12/2026 00:00",
+  "toLocal": "06/12/2026 00:00",
   "coverage": 100,
   "trackedMinutes": 1440,
-  "offlineMinutes": 1440,
-  "onlineMinutes": 0,
+  "offlineMinutes": 1354,
+  "onlineMinutes": 86,
   "ingameMinutes": 0,
-  "sessions": 1,
+  "sessions": 11,
   "gameSessions": 0,
   "studioMinutes": 0,
   "games": [],
   "friends": {
-    "asOf": "05/12/2026 00:00",
-    "comparedWith": "04/12/2026 00:08",
+    "asOf": "06/12/2026 00:02",
+    "comparedWith": "05/12/2026 01:08",
     "count": 161,
     "added": 0,
     "removed": 0,
     "hidden": false,
-    "inGame": 4,
-    "online": 1,
+    "inGame": 7,
+    "online": 0,
     "games": [
       {
         "place": "Unknown place",
-        "players": 2,
+        "players": 4,
         "placeId": null
       },
       {
-        "place": "Cave Diving Simulator",
+        "place": "[🎄] Neighbors 🔊",
         "players": 1,
-        "placeId": 92555404244005
+        "placeId": 82814036384122
       },
       {
-        "place": "The Legions of the Republic ",
+        "place": "[🎄] Neighbors 🔊 [18+]",
         "players": 1,
-        "placeId": 128748458621907
+        "placeId": 109163086828657
+      },
+      {
+        "place": "BRP| Federal Republic of Germany (Maintenance work)",
+        "players": 1,
+        "placeId": 75941439006803
       }
     ]
   },
-  "artifact": "(@sukezai) 04-12-2026 report_s33n",
-  "pdf": "reports/(@sukezai) 04-12-2026 report_s33n.pdf",
-  "csv": "reports/(@sukezai) 04-12-2026 report_s33n.csv",
-  "friendsCsv": "reports/(@sukezai) 04-12-2026 report_s33n friends.csv"
+  "artifact": "(@sukezai) 05-12-2026 report_s33n",
+  "pdf": "reports/(@sukezai) 05-12-2026 report_s33n.pdf",
+  "csv": "reports/(@sukezai) 05-12-2026 report_s33n.csv",
+  "friendsCsv": "reports/(@sukezai) 05-12-2026 report_s33n friends.csv"
 }
