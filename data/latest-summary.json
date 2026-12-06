@@ -1,58 +1,72 @@
 {
-  "reportId": "677808106973",
-  "generatedAt": "2026-12-05T23:02:42.430Z",
+  "reportId": "457089584394",
+  "generatedAt": "2026-12-06T23:05:14.621Z",
   "kind": "daily",
-  "label": "05-12-2026",
+  "label": "06-12-2026",
   "userId": 118365808,
   "profileUrl": "https://www.roblox.com/users/118365808/profile",
   "timezone": "Europe/Brussels",
-  "from": "2026-12-04T23:00:00.000Z",
-  "to": "2026-12-05T23:00:00.000Z",
-  "fromLocal": "05/12/2026 00:00",
-  "toLocal": "06/12/2026 00:00",
+  "from": "2026-12-05T23:00:00.000Z",
+  "to": "2026-12-06T23:00:00.000Z",
+  "fromLocal": "06/12/2026 00:00",
+  "toLocal": "07/12/2026 00:00",
   "coverage": 100,
   "trackedMinutes": 1440,
-  "offlineMinutes": 1354,
-  "onlineMinutes": 86,
-  "ingameMinutes": 0,
-  "sessions": 11,
-  "gameSessions": 0,
+  "offlineMinutes": 1249,
+  "onlineMinutes": 134,
+  "ingameMinutes": 57,
+  "sessions": 14,
+  "gameSessions": 2,
   "studioMinutes": 0,
-  "games": [],
+  "games": [
+    {
+      "name": "[❄️] Squid Game X",
+      "minutes": 48
+    },
+    {
+      "name": "[🚪] Ink Game",
+      "minutes": 10
+    }
+  ],
   "friends": {
-    "asOf": "06/12/2026 00:02",
-    "comparedWith": "05/12/2026 01:08",
+    "asOf": "07/12/2026 00:05",
+    "comparedWith": "06/12/2026 00:02",
     "count": 161,
     "added": 0,
     "removed": 0,
     "hidden": false,
-    "inGame": 7,
+    "inGame": 6,
     "online": 0,
     "games": [
       {
         "place": "Unknown place",
-        "players": 4,
+        "players": 2,
         "placeId": null
       },
       {
-        "place": "[🎄] Neighbors 🔊",
+        "place": "[🎅XMAS] Star Wars: Roleplay",
         "players": 1,
-        "placeId": 82814036384122
+        "placeId": 4238077359
       },
       {
-        "place": "[🎄] Neighbors 🔊 [18+]",
+        "place": "[🎤] Mimic Battle 🤣",
         "players": 1,
-        "placeId": 109163086828657
+        "placeId": 107361936242892
       },
       {
-        "place": "BRP| Federal Republic of Germany (Maintenance work)",
+        "place": "[UPD] Feed a Black hole",
         "players": 1,
-        "placeId": 75941439006803
+        "placeId": 106989765434880
+      },
+      {
+        "place": "Obby Creator",
+        "players": 1,
+        "placeId": 2913303231
       }
     ]
   },
-  "artifact": "(@sukezai) 05-12-2026 report_s33n",
-  "pdf": "reports/(@sukezai) 05-12-2026 report_s33n.pdf",
-  "csv": "reports/(@sukezai) 05-12-2026 report_s33n.csv",
-  "friendsCsv": "reports/(@sukezai) 05-12-2026 report_s33n friends.csv"
+  "artifact": "(@sukezai) 06-12-2026 report_s33n",
+  "pdf": "reports/(@sukezai) 06-12-2026 report_s33n.pdf",
+  "csv": "reports/(@sukezai) 06-12-2026 report_s33n.csv",
+  "friendsCsv": "reports/(@sukezai) 06-12-2026 report_s33n friends.csv"
 }
