@@ -1,72 +1,61 @@
 {
-  "reportId": "457089584394",
-  "generatedAt": "2026-12-06T23:05:14.621Z",
+  "reportId": "686437391524",
+  "generatedAt": "2026-12-07T23:08:35.487Z",
   "kind": "daily",
-  "label": "06-12-2026",
+  "label": "07-12-2026",
   "userId": 118365808,
   "profileUrl": "https://www.roblox.com/users/118365808/profile",
   "timezone": "Europe/Brussels",
-  "from": "2026-12-05T23:00:00.000Z",
-  "to": "2026-12-06T23:00:00.000Z",
-  "fromLocal": "06/12/2026 00:00",
-  "toLocal": "07/12/2026 00:00",
+  "from": "2026-12-06T23:00:00.000Z",
+  "to": "2026-12-07T23:00:00.000Z",
+  "fromLocal": "07/12/2026 00:00",
+  "toLocal": "08/12/2026 00:00",
   "coverage": 100,
   "trackedMinutes": 1440,
-  "offlineMinutes": 1249,
-  "onlineMinutes": 134,
-  "ingameMinutes": 57,
-  "sessions": 14,
-  "gameSessions": 2,
+  "offlineMinutes": 1248,
+  "onlineMinutes": 48,
+  "ingameMinutes": 144,
+  "sessions": 11,
+  "gameSessions": 4,
   "studioMinutes": 0,
   "games": [
     {
-      "name": "[❄️] Squid Game X",
-      "minutes": 48
+      "name": "[DT] Karrik Point Solstice",
+      "minutes": 57
     },
     {
-      "name": "[🚪] Ink Game",
-      "minutes": 10
+      "name": "[🎅XMAS] Star Wars: Roleplay",
+      "minutes": 49
+    },
+    {
+      "name": "[FREE DT] Nova Station",
+      "minutes": 38
     }
   ],
   "friends": {
-    "asOf": "07/12/2026 00:05",
-    "comparedWith": "06/12/2026 00:02",
+    "asOf": "08/12/2026 00:08",
+    "comparedWith": "07/12/2026 00:05",
     "count": 161,
     "added": 0,
     "removed": 0,
     "hidden": false,
-    "inGame": 6,
-    "online": 0,
+    "inGame": 2,
+    "online": 2,
     "games": [
       {
+        "place": "[🎄 CHRISTMAS] Home Front: WW2 Army Tycoon",
+        "players": 1,
+        "placeId": 90629181124172
+      },
+      {
         "place": "Unknown place",
-        "players": 2,
+        "players": 1,
         "placeId": null
-      },
-      {
-        "place": "[🎅XMAS] Star Wars: Roleplay",
-        "players": 1,
-        "placeId": 4238077359
-      },
-      {
-        "place": "[🎤] Mimic Battle 🤣",
-        "players": 1,
-        "placeId": 107361936242892
-      },
-      {
-        "place": "[UPD] Feed a Black hole",
-        "players": 1,
-        "placeId": 106989765434880
-      },
-      {
-        "place": "Obby Creator",
-        "players": 1,
-        "placeId": 2913303231
       }
     ]
   },
-  "artifact": "(@sukezai) 06-12-2026 report_s33n",
-  "pdf": "reports/(@sukezai) 06-12-2026 report_s33n.pdf",
-  "csv": "reports/(@sukezai) 06-12-2026 report_s33n.csv",
-  "friendsCsv": "reports/(@sukezai) 06-12-2026 report_s33n friends.csv"
+  "artifact": "(@sukezai) 07-12-2026 report_s33n",
+  "pdf": "reports/(@sukezai) 07-12-2026 report_s33n.pdf",
+  "csv": "reports/(@sukezai) 07-12-2026 report_s33n.csv",
+  "friendsCsv": "reports/(@sukezai) 07-12-2026 report_s33n friends.csv"
 }
