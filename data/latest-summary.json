@@ -1,61 +1,76 @@
 {
-  "reportId": "686437391524",
-  "generatedAt": "2026-12-07T23:08:35.487Z",
+  "reportId": "220045603615",
+  "generatedAt": "2026-12-08T23:01:47.327Z",
   "kind": "daily",
-  "label": "07-12-2026",
+  "label": "08-12-2026",
   "userId": 118365808,
   "profileUrl": "https://www.roblox.com/users/118365808/profile",
   "timezone": "Europe/Brussels",
-  "from": "2026-12-06T23:00:00.000Z",
-  "to": "2026-12-07T23:00:00.000Z",
-  "fromLocal": "07/12/2026 00:00",
-  "toLocal": "08/12/2026 00:00",
+  "from": "2026-12-07T23:00:00.000Z",
+  "to": "2026-12-08T23:00:00.000Z",
+  "fromLocal": "08/12/2026 00:00",
+  "toLocal": "09/12/2026 00:00",
   "coverage": 100,
   "trackedMinutes": 1440,
-  "offlineMinutes": 1248,
-  "onlineMinutes": 48,
-  "ingameMinutes": 144,
-  "sessions": 11,
-  "gameSessions": 4,
+  "offlineMinutes": 1020,
+  "onlineMinutes": 86,
+  "ingameMinutes": 334,
+  "sessions": 25,
+  "gameSessions": 9,
   "studioMinutes": 0,
   "games": [
     {
-      "name": "[DT] Karrik Point Solstice",
-      "minutes": 57
-    },
-    {
       "name": "[🎅XMAS] Star Wars: Roleplay",
-      "minutes": 49
+      "minutes": 266
     },
     {
-      "name": "[FREE DT] Nova Station",
-      "minutes": 38
+      "name": "[DT] Artorias Oil Rig",
+      "minutes": 48
+    },
+    {
+      "name": "[DT] Vaktovian Pitgrounds",
+      "minutes": 19
     }
   ],
   "friends": {
-    "asOf": "08/12/2026 00:08",
-    "comparedWith": "07/12/2026 00:05",
+    "asOf": "09/12/2026 00:01",
+    "comparedWith": "08/12/2026 00:08",
     "count": 161,
     "added": 0,
     "removed": 0,
     "hidden": false,
-    "inGame": 2,
-    "online": 2,
+    "inGame": 7,
+    "online": 0,
     "games": [
       {
-        "place": "[🎄 CHRISTMAS] Home Front: WW2 Army Tycoon",
-        "players": 1,
-        "placeId": 90629181124172
+        "place": "Unknown place",
+        "players": 3,
+        "placeId": null
       },
       {
-        "place": "Unknown place",
+        "place": "[🎄] Neighbors 🔊",
         "players": 1,
-        "placeId": null
+        "placeId": 82814036384122
+      },
+      {
+        "place": "[DT] Karrik Point Solstice",
+        "players": 1,
+        "placeId": 135699891610166
+      },
+      {
+        "place": "[FREE] Depot",
+        "players": 1,
+        "placeId": 12474992964
+      },
+      {
+        "place": "Obby Creator",
+        "players": 1,
+        "placeId": 2913303231
       }
     ]
   },
-  "artifact": "(@sukezai) 07-12-2026 report_s33n",
-  "pdf": "reports/(@sukezai) 07-12-2026 report_s33n.pdf",
-  "csv": "reports/(@sukezai) 07-12-2026 report_s33n.csv",
-  "friendsCsv": "reports/(@sukezai) 07-12-2026 report_s33n friends.csv"
+  "artifact": "(@sukezai) 08-12-2026 report_s33n",
+  "pdf": "reports/(@sukezai) 08-12-2026 report_s33n.pdf",
+  "csv": "reports/(@sukezai) 08-12-2026 report_s33n.csv",
+  "friendsCsv": "reports/(@sukezai) 08-12-2026 report_s33n friends.csv"
 }
