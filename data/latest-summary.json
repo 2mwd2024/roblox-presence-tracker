@@ -1,76 +1,77 @@
 {
-  "reportId": "220045603615",
-  "generatedAt": "2026-12-08T23:01:47.327Z",
+  "reportId": "522212559416",
+  "generatedAt": "2026-12-09T23:04:33.917Z",
   "kind": "daily",
-  "label": "08-12-2026",
+  "label": "09-12-2026",
   "userId": 118365808,
   "profileUrl": "https://www.roblox.com/users/118365808/profile",
   "timezone": "Europe/Brussels",
-  "from": "2026-12-07T23:00:00.000Z",
-  "to": "2026-12-08T23:00:00.000Z",
-  "fromLocal": "08/12/2026 00:00",
-  "toLocal": "09/12/2026 00:00",
+  "from": "2026-12-08T23:00:00.000Z",
+  "to": "2026-12-09T23:00:00.000Z",
+  "fromLocal": "09/12/2026 00:00",
+  "toLocal": "10/12/2026 00:00",
   "coverage": 100,
   "trackedMinutes": 1440,
-  "offlineMinutes": 1020,
-  "onlineMinutes": 86,
-  "ingameMinutes": 334,
-  "sessions": 25,
-  "gameSessions": 9,
+  "offlineMinutes": 1201,
+  "onlineMinutes": 76,
+  "ingameMinutes": 163,
+  "sessions": 16,
+  "gameSessions": 8,
   "studioMinutes": 0,
   "games": [
     {
       "name": "[🎅XMAS] Star Wars: Roleplay",
-      "minutes": 266
+      "minutes": 57
     },
     {
-      "name": "[DT] Artorias Oil Rig",
-      "minutes": 48
+      "name": "[FREE DT] Antioch Overwatch",
+      "minutes": 39
+    },
+    {
+      "name": "[FREE DT] Nova Station",
+      "minutes": 19
+    },
+    {
+      "name": "Futuretops: Rework",
+      "minutes": 19
     },
     {
       "name": "[DT] Vaktovian Pitgrounds",
-      "minutes": 19
+      "minutes": 10
+    },
+    {
+      "name": "Trade Hangout",
+      "minutes": 10
+    },
+    {
+      "name": "❄️| Snow Core Universe",
+      "minutes": 10
     }
   ],
   "friends": {
-    "asOf": "09/12/2026 00:01",
-    "comparedWith": "08/12/2026 00:08",
+    "asOf": "10/12/2026 00:04",
+    "comparedWith": "09/12/2026 00:01",
     "count": 161,
     "added": 0,
     "removed": 0,
     "hidden": false,
-    "inGame": 7,
-    "online": 0,
+    "inGame": 2,
+    "online": 2,
     "games": [
       {
+        "place": "The Legions of the Republic ",
+        "players": 1,
+        "placeId": 86030686511514
+      },
+      {
         "place": "Unknown place",
-        "players": 3,
+        "players": 1,
         "placeId": null
-      },
-      {
-        "place": "[🎄] Neighbors 🔊",
-        "players": 1,
-        "placeId": 82814036384122
-      },
-      {
-        "place": "[DT] Karrik Point Solstice",
-        "players": 1,
-        "placeId": 135699891610166
-      },
-      {
-        "place": "[FREE] Depot",
-        "players": 1,
-        "placeId": 12474992964
-      },
-      {
-        "place": "Obby Creator",
-        "players": 1,
-        "placeId": 2913303231
       }
     ]
   },
-  "artifact": "(@sukezai) 08-12-2026 report_s33n",
-  "pdf": "reports/(@sukezai) 08-12-2026 report_s33n.pdf",
-  "csv": "reports/(@sukezai) 08-12-2026 report_s33n.csv",
-  "friendsCsv": "reports/(@sukezai) 08-12-2026 report_s33n friends.csv"
+  "artifact": "(@sukezai) 09-12-2026 report_s33n",
+  "pdf": "reports/(@sukezai) 09-12-2026 report_s33n.pdf",
+  "csv": "reports/(@sukezai) 09-12-2026 report_s33n.csv",
+  "friendsCsv": "reports/(@sukezai) 09-12-2026 report_s33n friends.csv"
 }
