@@ -1,57 +1,45 @@
 {
-  "reportId": "522212559416",
-  "generatedAt": "2026-12-09T23:04:33.917Z",
+  "reportId": "914881722206",
+  "generatedAt": "2026-12-10T23:06:56.434Z",
   "kind": "daily",
-  "label": "09-12-2026",
+  "label": "10-12-2026",
   "userId": 118365808,
   "profileUrl": "https://www.roblox.com/users/118365808/profile",
   "timezone": "Europe/Brussels",
-  "from": "2026-12-08T23:00:00.000Z",
-  "to": "2026-12-09T23:00:00.000Z",
-  "fromLocal": "09/12/2026 00:00",
-  "toLocal": "10/12/2026 00:00",
+  "from": "2026-12-09T23:00:00.000Z",
+  "to": "2026-12-10T23:00:00.000Z",
+  "fromLocal": "10/12/2026 00:00",
+  "toLocal": "11/12/2026 00:00",
   "coverage": 100,
   "trackedMinutes": 1440,
-  "offlineMinutes": 1201,
-  "onlineMinutes": 76,
-  "ingameMinutes": 163,
-  "sessions": 16,
-  "gameSessions": 8,
+  "offlineMinutes": 1074,
+  "onlineMinutes": 117,
+  "ingameMinutes": 248,
+  "sessions": 22,
+  "gameSessions": 6,
   "studioMinutes": 0,
   "games": [
     {
       "name": "[🎅XMAS] Star Wars: Roleplay",
-      "minutes": 57
+      "minutes": 163
     },
     {
-      "name": "[FREE DT] Antioch Overwatch",
-      "minutes": 39
+      "name": "[PLUS DAYS] Tower Defense X: BETA",
+      "minutes": 48
     },
     {
-      "name": "[FREE DT] Nova Station",
+      "name": "[DT] Docks Fairzone II",
       "minutes": 19
-    },
-    {
-      "name": "Futuretops: Rework",
-      "minutes": 19
-    },
-    {
-      "name": "[DT] Vaktovian Pitgrounds",
-      "minutes": 10
     },
     {
       "name": "Trade Hangout",
-      "minutes": 10
-    },
-    {
-      "name": "❄️| Snow Core Universe",
-      "minutes": 10
+      "minutes": 19
     }
   ],
   "friends": {
-    "asOf": "10/12/2026 00:04",
-    "comparedWith": "09/12/2026 00:01",
-    "count": 161,
+    "asOf": "11/12/2026 00:06",
+    "comparedWith": "10/12/2026 00:04",
+    "count": 162,
     "added": 0,
     "removed": 0,
     "hidden": false,
@@ -59,9 +47,9 @@
     "online": 2,
     "games": [
       {
-        "place": "The Legions of the Republic ",
+        "place": "[FREE] Korriban Orbital Station",
         "players": 1,
-        "placeId": 86030686511514
+        "placeId": 12358927919
       },
       {
         "place": "Unknown place",
@@ -70,8 +58,8 @@
       }
     ]
   },
-  "artifact": "(@sukezai) 09-12-2026 report_s33n",
-  "pdf": "reports/(@sukezai) 09-12-2026 report_s33n.pdf",
-  "csv": "reports/(@sukezai) 09-12-2026 report_s33n.csv",
-  "friendsCsv": "reports/(@sukezai) 09-12-2026 report_s33n friends.csv"
+  "artifact": "(@sukezai) 10-12-2026 report_s33n",
+  "pdf": "reports/(@sukezai) 10-12-2026 report_s33n.pdf",
+  "csv": "reports/(@sukezai) 10-12-2026 report_s33n.csv",
+  "friendsCsv": "reports/(@sukezai) 10-12-2026 report_s33n friends.csv"
 }
