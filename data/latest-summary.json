@@ -1,65 +1,53 @@
 {
-  "reportId": "914881722206",
-  "generatedAt": "2026-12-10T23:06:56.434Z",
+  "reportId": "174111292545",
+  "generatedAt": "2026-12-11T23:09:33.356Z",
   "kind": "daily",
-  "label": "10-12-2026",
+  "label": "11-12-2026",
   "userId": 118365808,
   "profileUrl": "https://www.roblox.com/users/118365808/profile",
   "timezone": "Europe/Brussels",
-  "from": "2026-12-09T23:00:00.000Z",
-  "to": "2026-12-10T23:00:00.000Z",
-  "fromLocal": "10/12/2026 00:00",
-  "toLocal": "11/12/2026 00:00",
+  "from": "2026-12-10T23:00:00.000Z",
+  "to": "2026-12-11T23:00:00.000Z",
+  "fromLocal": "11/12/2026 00:00",
+  "toLocal": "12/12/2026 00:00",
   "coverage": 100,
   "trackedMinutes": 1440,
-  "offlineMinutes": 1074,
-  "onlineMinutes": 117,
-  "ingameMinutes": 248,
-  "sessions": 22,
-  "gameSessions": 6,
+  "offlineMinutes": 1337,
+  "onlineMinutes": 64,
+  "ingameMinutes": 38,
+  "sessions": 13,
+  "gameSessions": 2,
   "studioMinutes": 0,
   "games": [
     {
       "name": "[🎅XMAS] Star Wars: Roleplay",
-      "minutes": 163
-    },
-    {
-      "name": "[PLUS DAYS] Tower Defense X: BETA",
-      "minutes": 48
-    },
-    {
-      "name": "[DT] Docks Fairzone II",
-      "minutes": 19
-    },
-    {
-      "name": "Trade Hangout",
-      "minutes": 19
+      "minutes": 38
     }
   ],
   "friends": {
-    "asOf": "11/12/2026 00:06",
-    "comparedWith": "10/12/2026 00:04",
+    "asOf": "12/12/2026 00:09",
+    "comparedWith": "11/12/2026 00:06",
     "count": 162,
     "added": 0,
     "removed": 0,
     "hidden": false,
-    "inGame": 2,
-    "online": 2,
+    "inGame": 4,
+    "online": 3,
     "games": [
       {
-        "place": "[FREE] Korriban Orbital Station",
-        "players": 1,
-        "placeId": 12358927919
+        "place": "Unknown place",
+        "players": 3,
+        "placeId": null
       },
       {
-        "place": "Unknown place",
+        "place": "Snipe For Animals",
         "players": 1,
-        "placeId": null
+        "placeId": 134649509355224
       }
     ]
   },
-  "artifact": "(@sukezai) 10-12-2026 report_s33n",
-  "pdf": "reports/(@sukezai) 10-12-2026 report_s33n.pdf",
-  "csv": "reports/(@sukezai) 10-12-2026 report_s33n.csv",
-  "friendsCsv": "reports/(@sukezai) 10-12-2026 report_s33n friends.csv"
+  "artifact": "(@sukezai) 11-12-2026 report_s33n",
+  "pdf": "reports/(@sukezai) 11-12-2026 report_s33n.pdf",
+  "csv": "reports/(@sukezai) 11-12-2026 report_s33n.csv",
+  "friendsCsv": "reports/(@sukezai) 11-12-2026 report_s33n friends.csv"
 }
